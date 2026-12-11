@@ -507,6 +507,26 @@ const SCHEMA=[
 ];
 const ZONE_LIST=['ภายนอกอาคาร','ทางเข้า-ออก','ทางเดิน','บันได','ภายในห้อง','ภายในอาคาร','ลานจอดรถ'];
 const STATUS_LIST={'ใช้งานได้':'ok','ชำรุด':'bad','รอซ่อม':'warn','ยกเลิกใช้งาน':'off'};
+/* แปลงค่าที่กรอกให้เป็นค่ามาตรฐาน (รองรับคำที่ความหมายเดียวกัน เช่น "ภายนอกตัวอาคาร" = "ภายนอกอาคาร") */
+function normZone(v){
+  const t=String(v||'').replace(/\s+/g,'').toLowerCase(); if(!t)return null;
+  if(/ลานจอด|parking/.test(t))return 'ลานจอดรถ';
+  if(/ภายนอก|นอกอาคาร|นอกตัวอาคาร|รอบอาคาร|outdoor|outside/.test(t))return 'ภายนอกอาคาร';
+  if(/บันได|stair/.test(t))return 'บันได';
+  if(/ทางเข้า|ทางออก|ประตู|entrance|exit|door/.test(t))return 'ทางเข้า-ออก';
+  if(/ทางเดิน|โถง|corridor|hall/.test(t))return 'ทางเดิน';
+  if(/ห้อง|room/.test(t))return 'ภายในห้อง';
+  if(/ภายใน|ในอาคาร|ในตัวอาคาร|indoor|inside/.test(t))return 'ภายในอาคาร';
+  return null;
+}
+function normStatus(v){
+  const t=String(v||'').replace(/\s+/g,'').toLowerCase(); if(!t)return '';
+  if(/ยกเลิก|ปลดระวาง|cancel|retire/.test(t))return 'off';
+  if(/ชำรุด|เสีย|ใช้งานไม่ได้|ใช้ไม่ได้|ไม่ทำงาน|ไม่มีภาพ|broken|fault|down/.test(t))return 'bad';
+  if(/ซ่อม|ตรวจสอบ|repair|pending/.test(t))return 'warn';
+  if(/ใช้งานได้|ใช้ได้|ปกติ|ดี|ok|normal|active|online/.test(t))return 'ok';
+  return 'na';
+}
 
 /* =====================================================================
    HELPERS
@@ -525,7 +545,8 @@ const ZONES={
   'ภายในห้อง'        :{c:'#7b3fe4',i:'bi-door-open-fill'},
   'ภายในอาคาร'       :{c:'#00b3c7',i:'bi-building-fill'},
   'ลานจอดรถ'         :{c:'#ff3d7f',i:'bi-p-circle-fill'},
-  'ยังไม่ระบุ'        :{c:'#98a2b3',i:'bi-question-circle-fill'}
+  'ยังไม่ระบุ'        :{c:'#c3c9d6',i:'bi-question-circle-fill'},
+  'ค่าไม่ตรงมาตรฐาน'  :{c:'#6b7280',i:'bi-exclamation-diamond-fill'}
 };
 const zi=z=>ZONES[z]||{c:'#98a2b3',i:'bi-question-circle-fill'};
 $('#btnHome').href=CONFIG.HOME_URL;
@@ -712,12 +733,13 @@ function parse(resp){
       if(v===''){fl={f:(CONFIG.BUILDING_3D[b]||{}).f===1&&!isArea(b)?1:null,src:(CONFIG.BUILDING_3D[b]||{}).f===1&&!isArea(b)?'อาคาร 1 ชั้น':'ยังไม่กรอกคอลัมน์ “ชั้น”'};}
       else if(/^[-–—]$|ไม่มี/.test(v)){fl={f:isArea(b)?0:null,src:isArea(b)?'พื้นที่ (ไม่มีชั้น)':'กรอก “-” แต่เป็นอาคาร — โปรดตรวจสอบ'};}
       else{const m=v.match(/\d+/);fl=m?{f:+m[0],src:'จากคอลัมน์ “ชั้น”'}:{f:null,src:'ค่าในคอลัมน์ “ชั้น” ไม่ถูกต้อง: '+v};}}
-    if(has('zone')){const v=txt('zone').replace(/\s+/g,'');const hit=ZONE_LIST.find(z=>z.replace(/\s+/g,'')===v);zn=v===''?'ยังไม่ระบุ':(hit||txt('zone'));}
+    let zRaw='';
+    if(has('zone')){zRaw=txt('zone');const hit=normZone(zRaw);zn=zRaw===''?'ยังไม่ระบุ':(hit||'ค่าไม่ตรงมาตรฐาน');}
     const st=txt('status'), insp=has('inspect')?cellDate(c[col.inspect]):null;
     recs.push({id:recs.length,row:ri+2,raw,date:d,dkey:d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'',b:b||'ไม่ระบุอาคาร',loc:loc||'-',
       n:col.total>=0?((c[col.total]&&c[col.total].v!=null&&c[col.total].v!=='')?cellNum(c[col.total]):1):1,dvr:col.dvr>=0?cellNum(c[col.dvr]):0,nvr:col.nvr>=0?cellNum(c[col.nvr]):0,
       floor:fl.f,fsrc:fl.src,zone:zn,sugFloor:sg.f,sugZone:sz,camId:txt('camId'),ctype:txt('ctype'),recId:txt('recId'),
-      status:st,stc:st?(STATUS_LIST[st.replace(/\s+/g,'')]||'na'):'',inspect:insp,note:txt('note'),flagHit:col.flags.filter(i=>cellNum(c[i])>0)});
+      zRaw,status:st,stc:normStatus(st),inspect:insp,note:txt('note'),flagHit:col.flags.filter(i=>cellNum(c[i])>0)});
   });
   const blds=[...new Set([...flagB,...recs.map(r=>r.b)])].filter(Boolean).sort(bldOrder);
   const dates=[...new Set(recs.map(r=>r.dkey).filter(Boolean))].sort();
@@ -1182,7 +1204,7 @@ function recPopup(id){
       <div class="fld"><div class="k"><i class="bi bi-building"></i>อาคาร / พื้นที่</div><div class="v">${bchip(r.b)} <small>มีกล้องทั้ง${isArea(r.b)?'พื้นที่':'อาคาร'} ${fmt(bTot)} ตัว</small></div></div>
       <div class="fld"><div class="k"><i class="bi bi-calendar-event"></i>วันที่ติดตั้ง</div><div class="v">${thDate(r.date,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}<br><small>${r.dkey?'ระยะที่ '+phaseNo(r.dkey)+' จาก '+S.dates.length+' ระยะ':''}</small></div></div>
       <div class="fld"><div class="k"><i class="bi bi-layers"></i>ชั้น</div><div class="v">${floorLbl(r.floor)}<br><small>${esc(r.fsrc||'ไม่ระบุในข้อมูล')}</small></div></div>
-      <div class="fld"><div class="k"><i class="bi bi-pin-map"></i>ลักษณะพื้นที่</div><div class="v">${zoneH(r.zone)}</div></div>
+      <div class="fld"><div class="k"><i class="bi bi-pin-map"></i>ลักษณะพื้นที่</div><div class="v">${zoneH(r.zone)}${r.zRaw&&r.zRaw!==r.zone?`<br><small>ค่าที่กรอก: “${esc(r.zRaw)}”</small>`:''}</div></div>
       <div class="fld"><div class="k">${icoCam('#2f6bff',14)}จำนวนกล้อง</div><div class="v">${fmt(r.n)} ตัว</div></div>
       <div class="fld"><div class="k">${icoRec('dvr',16)}เครื่องบันทึก DVR</div><div class="v">${r.dvr?'<span class="tag dvr" style="font-size:13px">✔ มี '+r.dvr+' เครื่อง</span>':'ไม่มี'}</div></div>
       <div class="fld"><div class="k">${icoRec('nvr',16)}เครื่องบันทึก NVR</div><div class="v">${r.nvr?'<span class="tag nvr" style="font-size:13px">✔ มี '+r.nvr+' เครื่อง</span>':'ไม่มี'}</div></div>
@@ -1378,11 +1400,12 @@ function analyze(){
   const mism=R.filter(r=>{if(!S.col.flags.length)return false;const fb=S.col.flags.filter(i=>r.flagHit.includes(i)).map(i=>normBld(S.headers[i]));return !fb.includes(r.b);});
   const clean=R.filter(r=>!dup.includes(r)&&!unkFloor.includes(r)&&!mism.includes(r)).length;
   const zone={};R.forEach(r=>zone[r.zone]=(zone[r.zone]||0)+r.n);
+  const badZone=R.filter(r=>r.zone==='ค่าไม่ตรงมาตรฐาน'), badStat=R.filter(r=>r.status&&r.stc==='na');
   const comp=SCHEMA.map(x=>({...x,has:!!S.schema[x.k],filled:S.schema[x.k]?R.filter(r=>x.k==='floor'?!/ยังไม่กรอก/.test(r.fsrc):x.k==='zone'?r.zone!=='ยังไม่ระบุ':x.k==='inspect'?!!r.inspect:!!r[x.k]).length:0}));
   const stF=R.filter(r=>r.status&&r.stc!=='off'), stOk=stF.filter(r=>r.stc==='ok').length;
   const insOld=S.schema.inspect?R.filter(r=>!r.inspect||(today-r.inspect)/DAY>CONFIG.INSPECT_DAYS):[];
   return {R,total,B,act,medD,avgD,ph,avgGap,last,since,recTot,cap,util,newB,estLo,estHi,needRec,dup,unkFloor,fixed,mism,clean,zone,
-    dvr:sum(R,'dvr'),nvr:sum(R,'nvr'),today,comp,stF,stOk,insOld,
+    dvr:sum(R,'dvr'),nvr:sum(R,'nvr'),today,comp,badZone,badStat,stF,stOk,insOld,
     gS:stF.length?stOk/stF.length:0,
     gB:act.filter(x=>!x.park).length/Math.max(1,B.filter(x=>!x.park).length), gF:B.filter(x=>!x.park).reduce((a,x)=>a+x.covered.length,0)/Math.max(1,B.filter(x=>!x.park).reduce((a,x)=>a+x.f,0)),
     gR:S.schema.recId?(R.length?R.filter(r=>r.recId).length/R.length:0):(act.length?act.filter(x=>x.rec).length/act.length:0), gQ:R.length?clean/R.length:0};
@@ -1405,6 +1428,9 @@ function buildInsights(A){
     if(nf)I.push({lvl:'info',ic:'bi-question-diamond-fill',t:`ยังไม่กรอกสถานะ ${nf} จาก ${A.R.length} จุด`,ev:'คอลัมน์ “สถานะ” มีแล้วแต่ยังว่างบางแถว',ac:'กรอกสถานะให้ครบเพื่อให้ตัวชี้วัดความพร้อมใช้งานถูกต้อง',go:()=>stdPopup()});}
   if(S.schema.inspect&&A.insOld.length)I.push({lvl:'mid',ic:'bi-calendar-x-fill',t:`กล้อง ${A.insOld.length} ตัวไม่ได้ตรวจสอบเกิน ${CONFIG.INSPECT_DAYS} วัน หรือยังไม่มีบันทึก`,
     ev:`มีบันทึกการตรวจสอบภายใน ${CONFIG.INSPECT_DAYS} วัน ${A.R.length-A.insOld.length} จาก ${A.R.length} ตัว`,ac:'จัดรอบตรวจสอบและทำความสะอาดกล้อง แล้วบันทึกวันที่ในคอลัมน์ “วันที่ตรวจสอบล่าสุด”',go:()=>stdPopup()});
+  if(A.badZone.length||A.badStat.length)I.push({lvl:'mid',ic:'bi-exclamation-diamond-fill',t:`พบค่าที่ไม่ตรงมาตรฐาน ${A.badZone.length+A.badStat.length} แถว`,
+    ev:[...A.badZone.map(r=>`แถว ${r.row}: ลักษณะพื้นที่ “${esc(r.zRaw)}”`),...A.badStat.map(r=>`แถว ${r.row}: สถานะ “${esc(r.status)}”`)].slice(0,10).join('<br>'),
+    ac:'แก้ให้เป็นค่าตามมาตรฐาน หรือใช้ Dropdown ในคอลัมน์ R และ U เพื่อป้องกันการพิมพ์ต่างกัน',go:()=>stdPopup()});
   const miss=A.comp.filter(x=>!x.has&&x.need==='จำเป็น');
   if(miss.length)I.push({lvl:'mid',ic:'bi-table',t:`Google Sheets ยังไม่มีคอลัมน์มาตรฐาน ${miss.length} คอลัมน์: ${miss.map(x=>x.name).join(', ')}`,
     ev:`ปัจจุบัน${miss.map(x=>x.k==='floor'?'ชั้น':x.k==='zone'?'ลักษณะพื้นที่':'สถานะ').join('และ')}${miss.some(x=>x.k!=='status')?' ประมาณจากข้อความตำแหน่ง':''}${miss.some(x=>x.k==='status')?' · ยังวัดความพร้อมใช้งานจริงไม่ได้':''}`,
