@@ -109,11 +109,11 @@ main.wrap{flex:1}
 .bt .tags{display:flex;gap:5px;flex-wrap:wrap}
 .tag{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#f1f4fa;color:#4a5375;display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
 .tag.dvr{background:#fff1e3;color:#c25e00} .tag.nvr{background:#efe8ff;color:#6a2fd6}
-.bt.none{opacity:.6;background:repeating-linear-gradient(135deg,#fff 0 10px,#fafbfd 10px 20px)}
+.bt.none{opacity:.85;background:repeating-linear-gradient(135deg,#fff 0 10px,#fafbfd 10px 20px)}
 .bt.none .av{background:#b8bfd2;box-shadow:none}
 
 /* ---------- Building map (ผังจุดติดตั้ง) ---------- */
-.mapwrap{position:relative;height:clamp(560px,46vw,760px);border-radius:14px;overflow:hidden;
+.mapwrap{position:relative;height:clamp(600px,49vw,820px);border-radius:14px;overflow:hidden;
   background:radial-gradient(circle at 20% 20%,#f3f7ff,transparent 45%),radial-gradient(circle at 85% 80%,#fff3f8,transparent 45%),linear-gradient(#fbfcff,#f4f7fc);border:1px solid var(--line)}
 .mapwrap::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(47,107,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(47,107,255,.05) 1px,transparent 1px);background-size:36px 36px}
 .node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:2}
@@ -132,9 +132,7 @@ main.wrap{flex:1}
 .node .lbl small{display:block;color:var(--muted);font-size:13px}
 .node .lbl b{display:block;font-size:30px;font-weight:700;color:var(--c)}
 .node .lbl b span{font-size:13px;color:var(--muted);font-weight:400;margin-left:3px}
-.node.none .circ{background:repeating-linear-gradient(135deg,#f3f4f7 0 12px,#e9ecf2 12px 24px);box-shadow:0 0 0 5px #fff,0 0 0 7px #c9cfdc}
-.node.none .circ::after{display:none}
-.node.none .lbl b{color:#8a93ad;font-size:17px}
+.node.none .lbl b{opacity:.55}
 .mapinfo{position:absolute;left:2.2%;top:4%;z-index:3;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);width:min(330px,30%)}
 .mapinfo h4{font-size:13px;color:var(--muted);font-weight:500}
 .mapinfo .tot{font-size:46px;font-weight:700;line-height:1.05;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -400,18 +398,22 @@ const CONFIG = {
   HOME_URL   : 'https://eng.msu.ac.th/dwms/',
   KIOSK_SEC  : 10,                             // โหมดนำเสนอ: แสดงแต่ละอาคารกี่วินาที
   PARKING    : 'ลานจอดรถจักรยานยนต์',          // ชื่อที่ใช้แสดงผลของลานจอด
-  BUILDING_NOTE : { EN8:'อาคารกำลังก่อสร้าง' },  // หมายเหตุอาคารที่ยังไม่มีจุดติดตั้ง
+  BUILDING_NOTE : {},                          // หมายเหตุอาคาร เช่น { EN9:'อาคารกำลังก่อสร้าง' }
+  BUILDING_NAME : { EN4:'อาคารยานยนต์ไฟฟ้า', EN5:'อาคารรถไฟความเร็วสูง' },   // ชื่อเรียกอาคาร (ถ้ามี)
   // ตำแหน่งวงกลมบนผัง (x,y เป็น % ของพื้นที่) — อาคารที่ไม่ได้กำหนดจะจัดวางอัตโนมัติ
   MAP_POS : { EN1:[84,60], EN2:[87,19], 'ลานจอดรถจักรยานยนต์':[70,17], EN3:[40,30], EN4:[56,40],
-              EN5:[65,72], EN6:[49,78], EN7:[33,74], EN8:[15,70] },
+              EN5:[65,72], EN6:[49,78], EN7:[33,74], EN8:[16,73] },
   // รูปทรงอาคาร 3D: w=ความยาว, d=ความลึก, f=จำนวนชั้น, size=ขนาดวงกลมบนผัง (เทียบขนาดอาคารจริง)
   // type: main=อาคารหลัก, build=กำลังก่อสร้าง, std=ทั่วไป · จำนวนชั้นจะเพิ่มอัตโนมัติตามชั้นที่พบในข้อมูล
   BUILDING_3D : {
-    EN8:{w:8, d:4.5, f:8, size:1.00, type:'build'},
-    EN1:{w:9, d:3.4, f:4, size:0.96, type:'main'},
-    EN3:{w:6.5, d:3.2, f:4, size:0.80},
-    EN2:{w:5, d:3, f:3, size:0.68}, EN4:{w:5, d:3, f:3, size:0.70}, EN5:{w:5.5, d:3.4, f:2, size:0.70},
-    EN6:{w:4.5, d:3, f:2, size:0.64}, EN7:{w:5, d:3, f:3, size:0.68},
+    EN8:{w:8.5, d:4.6, f:6, size:1.00, type:'modern'},   // อาคารใหม่ ใหญ่ที่สุด 6 ชั้น
+    EN1:{w:9,   d:3.4, f:4, size:0.94, type:'main'},     // อาคารเรียนหลัก
+    EN3:{w:6.5, d:3.2, f:3, size:0.80},
+    EN2:{w:5,   d:3,   f:2, size:0.66},
+    EN4:{w:5.6, d:3.2, f:2, size:0.70, motif:'ev'},      // อาคารยานยนต์ไฟฟ้า
+    EN5:{w:6.2, d:3.4, f:2, size:0.72, motif:'rail'},    // อาคารรถไฟความเร็วสูง
+    EN6:{w:5,   d:3,   f:1, size:0.62},
+    EN7:{w:5,   d:3,   f:1, size:0.62},
     'ลานจอดรถจักรยานยนต์':{w:6, d:3, size:0.64}
   },
   CONTACT : { name:'นายปัญญา จีระฉัตร', position:'นักวิชาการโสตทัศนศึกษา', tel:'087-235-9848',
@@ -565,6 +567,7 @@ function apply(P){
 const bc=b=>S.bmap[b]||'#98a2b3';
 const phaseNo=k=>S.dates.indexOf(k)+1;
 const sum=(a,k)=>a.reduce((s,r)=>s+(k?r[k]:1),0);
+const bName=b=>b===CONFIG.PARKING?b:'อาคาร '+b, bAlias=b=>CONFIG.BUILDING_NAME[b]||'';
 const floorLbl=f=>f==null?'ไม่ระบุชั้น':'ชั้น '+f;
 
 /* =====================================================================
@@ -690,7 +693,7 @@ function renderBuildings(){
     const ph=[...new Set(R.map(r=>r.dkey).filter(Boolean))].sort();
     const short=b===CONFIG.PARKING?'<i class="bi bi-p-circle-fill" style="font-size:20px"></i>':esc(b.replace(/^EN/,'EN'));
     return `<div class="bt ${n?'':'none'} ${S.f.bld===b?'sel':''}" style="--c:${bc(b)}" data-b="${esc(b)}">
-      <div class="hd"><div class="av">${short}</div><div class="nm">${b===CONFIG.PARKING?'ลานจอดรถ':'อาคาร '+esc(b)}<small>${n?`${pct(n,all).toFixed(1)}% ของทั้งหมด`:esc(CONFIG.BUILDING_NOTE[b]||'ยังไม่มีจุดติดตั้ง')}</small></div>
+      <div class="hd"><div class="av">${short}</div><div class="nm">${b===CONFIG.PARKING?'ลานจอดรถ':'อาคาร '+esc(b)}${bAlias(b)?`<small style="color:var(--c);font-weight:500">${esc(bAlias(b))}</small>`:''}<small>${n?`${pct(n,all).toFixed(1)}% ของทั้งหมด`:esc(CONFIG.BUILDING_NOTE[b]||'ยังไม่มีจุดติดตั้ง')}</small></div>
       <div class="big">${fmt(n)}<small>ตัว</small></div></div>
       <div class="bar"><span data-w="${n/max*100}"></span></div>
       <div class="tags">${dv?`<span class="tag dvr"><i class="bi bi-hdd-fill"></i>DVR ${dv}</span>`:''}${nv?`<span class="tag nvr"><i class="bi bi-hdd-network-fill"></i>NVR ${nv}</span>`:''}
@@ -711,7 +714,7 @@ function bSvg(b,c,kind){
   if(kind==='build')cfg.type='build';
   if(b===CONFIG.PARKING)cfg.type='park';
   const dataF=Math.max(0,...S.recs.filter(r=>r.b===b&&r.floor!=null).map(r=>r.floor));
-  if(cfg.type!=='build'&&cfg.type!=='park')cfg.f=Math.max(cfg.f,dataF);
+  if(cfg.type!=='build'&&cfg.type!=='park'&&!(CONFIG.BUILDING_3D[b]||{}).f)cfg.f=Math.max(cfg.f,dataF);   // ใช้จำนวนชั้นจริงจาก CONFIG ก่อน
   let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
   const XY=(x,y,z)=>{const X=(x-y)*8.66,Y=(x+y)*5-z*10;minX=Math.min(minX,X);maxX=Math.max(maxX,X);minY=Math.min(minY,Y);maxY=Math.max(maxY,Y);return [X,Y];};
   const P=(x,y,z)=>XY(x,y,z).map(v=>v.toFixed(1)).join(',');
@@ -729,7 +732,7 @@ function bSvg(b,c,kind){
   const sign=(x,y,z,W,txt,bg,fg='#fff',fs=9)=>{const [X,Y]=XY(x,y,z+1.3);
     return poly([P(x,y,z),P(x+W,y,z),P(x+W,y,z+1.3),P(x,y,z+1.3)],bg,'stroke="#fff" stroke-width="1"')
       +`<text transform="matrix(.866 .5 0 1 ${X.toFixed(1)} ${Y.toFixed(1)})" x="${W*5}" y="${(6.5+fs*.38).toFixed(1)}" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="700" font-size="${fs}" fill="${fg}">${esc(txt)}</text>`;};
-  const tree=(x,y,s=1)=>{const [X,Y]=XY(x,y,0);XY(x,y,2.2*s);
+  const tree=(x,y,s=1,z=0)=>{const [X,Y]=XY(x,y,z);XY(x,y,z+2.2*s);
     return `<ellipse cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" rx="${5*s}" ry="${2.4*s}" fill="rgba(0,0,0,.12)"/><rect x="${(X-.9).toFixed(1)}" y="${(Y-9*s).toFixed(1)}" width="1.8" height="${9*s}" fill="#8a5a3c"/>
       <circle cx="${X.toFixed(1)}" cy="${(Y-13*s).toFixed(1)}" r="${7*s}" fill="#2fa86a"/><circle cx="${(X-2*s).toFixed(1)}" cy="${(Y-15*s).toFixed(1)}" r="${4*s}" fill="#4cc584"/>`;};
   const glass=`url(#${uid}g)`, glassS=`url(#${uid}s)`;
@@ -775,6 +778,22 @@ function bSvg(b,c,kind){
     g+=poly([P(-.6,D+.9,0),P(W+.6,D+.9,0),P(W+.6,D+.9,.6),P(-.6,D+.9,.6)],`url(#${uid}h)`);
     g+=sign(W*.5-1.8,D+.9,.6,3.6,b,'#fff','#b26e00',10);
     [[-.9,D+1.4],[W+.9,D+1.4]].forEach(([x,y])=>{const [X,Y]=XY(x,y,0);g+=`<path d="M${(X-3).toFixed(1)} ${Y.toFixed(1)}L${X.toFixed(1)} ${(Y-8).toFixed(1)}L${(X+3).toFixed(1)} ${Y.toFixed(1)}Z" fill="#ff8a1f"/><path d="M${(X-1.6).toFixed(1)} ${(Y-3.2).toFixed(1)}h3.2" stroke="#fff" stroke-width="1.2"/>`;});
+  }else if(cfg.type==='modern'){
+    const H=F;
+    g+=box(0,0,0,W,D,H,glass,glassS,'#eef2f7');                                         // glass curtain wall
+    for(let x=.85;x<W-.01;x+=.85)g+=line(XY(x,D,0),XY(x,D,H),'rgba(255,255,255,.5)',.5);
+    for(let y=.85;y<D-.01;y+=.85)g+=line(XY(W,y,0),XY(W,y,H),'rgba(255,255,255,.35)',.5);
+    for(let f=1;f<=H;f++)g+=poly([P(-.1,D+.1,f-.1),P(W+.1,D+.1,f-.1),P(W+.1,D+.1,f+.08),P(-.1,D+.1,f+.08)],'#f8fafc')
+      +poly([P(W+.1,-.1,f-.1),P(W+.1,D+.1,f-.1),P(W+.1,D+.1,f+.08),P(W+.1,-.1,f+.08)],'#d3d9e4');   // white floor bands
+    g+=box(-.1,-.1,H,W+.2,D+.2,.3,'#f8fafc','#d3d9e4','#e7ecf3');                         // roof parapet
+    g+=box(.4,.4,H+.3,W*.42,D-.8,.14,'#5cc98a','#3fa86d','#7ddba3');                      // roof garden
+    g+=tree(1.2,1.4,.55,H+.44)+tree(W*.3,D-1,.5,H+.44);
+    for(let k=0;k<4;k++){const a=W*.56+k*.85;g+=poly([P(a,.5,H+.36),P(a+.7,.5,H+.36),P(a+.7,D-.6,H+.36),P(a,D-.6,H+.36)],'#24407a','stroke="#8fb3ff" stroke-width=".3"');}  // solar panels
+    g+=box(W-.25,D-.45,0,.4,.6,H+.75,c,shade(c,-.25),shade(c,.3));                       // coloured corner fin
+    g+=box(-.15,D-.45,0,.3,.6,H+.3,shade(c,.15),shade(c,-.15),shade(c,.4));
+    g+=box(W*.5-2.1,D+.1,1.15,4.2,1.4,.2,c,shade(c,-.25),shade(c,.3));                  // entrance canopy
+    [W*.5-2,W*.5+1.9].forEach(x=>g+=box(x,D+1.35,0,.12,.12,1.15,'#e5e9f0','#c5ccd8','#fff'));
+    g+=sign(W*.5-1.7,D+.1,H-1.7,3.4,b,c,'#fff',12);
   }else{
     const H=F, isMain=cfg.type==='main';
     g+=box(0,0,0,W,D,H,wall,wallS,roof);
@@ -790,11 +809,28 @@ function bSvg(b,c,kind){
       g+=box(ax-.5,D+.6,1,3.6,1.1,.2,c,shade(c,-.25),shade(c,.3));          // entrance canopy
       g+=sign(ax-.2,D+.6,H-1.1,3,b,c,'#fff',11);
     }else{
-      g+=box(W*.5-.75,D,0,1.5,.5,1.1,glass,glassS,shade(c,.3));            // entrance
-      g+=sign(W*.5-1.3,D,Math.max(1.2,H-1.4),2.6,b,c,'#fff',10);
+      g+=box(W*.5-.75,D,0,1.5,.5,Math.min(1.1,H-.15),glass,glassS,shade(c,.3));   // entrance
+      if(H<=2){[W*.5-1.1,W*.5+1.1].forEach(x=>g+=line(XY(x,D-.2,H+.28),XY(x,D-.2,H+.55),'#566086',.8));
+        g+=sign(W*.5-1.3,D-.2,H+.5,2.6,b,c,'#fff',10);}                              // rooftop sign
+      else g+=sign(W*.5-1.3,D,H-1.4,2.6,b,c,'#fff',10);
     }
   }
-  g+=tree(W+.7,D+1.1,1)+tree(-.8,D+.9,.8);
+  if(cfg.motif==='ev'){const x=W*.5+1.05,y=D+.72;
+    g+=box(x,y,.14,1.5,.72,.38,c,shade(c,-.25),shade(c,.25))+box(x+.35,y+.06,.52,.78,.6,.28,'#bfe0ff','#8fb8e6',shade(c,.4));
+    [[x+.28,y+.72],[x+1.22,y+.72]].forEach(([a,bb])=>{const [X,Y]=XY(a,bb,.14);g+=`<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="1.7" fill="#18203d"/>`;});
+    g+=box(x+1.85,y+.15,0,.26,.26,.95,'#12b76a','#0b8f52','#5be3a0');
+    const [X,Y]=XY(x+1.85,y+.41,.75);g+=`<text x="${(X+1.2).toFixed(1)}" y="${(Y+1).toFixed(1)}" font-size="4" text-anchor="middle" fill="#fff" font-weight="700">⚡</text>`;
+  }
+  if(cfg.motif==='rail'){const y=D+.95;
+    [y,y+.5].forEach(r=>g+=line(XY(-1.1,r,.02),XY(W+1.3,r,.02),'#7a849e',.7));
+    for(let x=-1;x<W+1.3;x+=.45)g+=line(XY(x,y-.05,.01),XY(x,y+.55,.01),'#a9b1c4',.6);
+    const L=W*.8,x0=-.7;
+    g+=box(x0,y,.12,L,.5,.6,'#ffffff','#d9dee8','#f3f5f9');
+    g+=poly([P(x0+L,y,.12),P(x0+L+1,y+.25,.12),P(x0+L+1,y+.25,.4),P(x0+L,y,.72)],'#c9d0dc')+poly([P(x0+L,y+.5,.12),P(x0+L+1,y+.25,.12),P(x0+L+1,y+.25,.4),P(x0+L,y+.5,.72)],'#eef1f6');   // nose
+    g+=poly([P(x0,y+.5,.28),P(x0+L,y+.5,.28),P(x0+L,y+.5,.36),P(x0,y+.5,.36)],c);       // colour stripe
+    for(let k=0;k<Math.floor(L/.55);k++){const a=x0+.2+k*.55;g+=poly([P(a,y+.5,.45),P(a+.35,y+.5,.45),P(a+.35,y+.5,.62),P(a,y+.5,.62)],'#2c548f');}
+  }
+  g+=tree(W+.7,D+1.1,1)+(cfg.motif==='rail'?'':tree(-.8,D+.9,.8));
   const m=6;
   return `<svg viewBox="${(minX-m).toFixed(1)} ${(minY-m).toFixed(1)} ${(maxX-minX+2*m).toFixed(1)} ${(maxY-minY+2*m).toFixed(1)}" xmlns="http://www.w3.org/2000/svg">${defs}${g}</svg>`;
 }
@@ -811,8 +847,8 @@ function renderMap(){
     const R=S.recs.filter(r=>r.b===b), dv=sum(R,'dvr'), nv=sum(R,'nvr');
     return `<div class="node ${none?'none':''} ${S.f.bld===b?'sel':''}" data-b="${esc(b)}" style="--c:${bc(b)};--d:${(i*.37)%3}s;left:${pos[0]}%;top:${pos[1]}%;animation-delay:${i*0.06}s"
       title="${esc(b)}: ${n} ตัว${dv?' · DVR '+dv:''}${nv?' · NVR '+nv:''}">
-      <div class="circ" style="width:${size}px;height:${size}px">${bSvg(b,bc(b),kind)}${n?`<span class="badge"><i class="bi bi-camera-video-fill"></i>${pct(n,all).toFixed(1)}%</span>`:''}</div>
-      <div class="lbl"><small>${none?esc(note||'ยังไม่มีจุดติดตั้ง'):'CCTV '+esc(b)}</small><b>${none?(note?'':'0'):fmt(n)}${none?'':'<span>ตัว</span>'}</b></div></div>`;
+      <div class="circ" style="width:${size}px;height:${size}px">${bSvg(b,bc(b),kind)}${n?`<span class="badge"><i class="bi bi-camera-video-fill"></i>${pct(n,all).toFixed(1)}%</span>`:`<span class="badge"><i class="bi bi-stars"></i>ใหม่</span>`}</div>
+      <div class="lbl"><small>CCTV ${esc(b)}${bAlias(b)?' · '+esc(bAlias(b)):''}</small><b>${fmt(n)}<span>ตัว</span></b>${none?`<small style="font-size:11.5px">${esc(note||'รอข้อมูลจุดติดตั้ง')}</small>`:''}</div></div>`;
   }).join('');
   const rank=[...per].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
   M.innerHTML=`<div class="mapinfo"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span class="mapcam"><i class="bi bi-camera-video-fill"></i></span><div><b style="font-size:13px;letter-spacing:.5px">CCTV SYSTEM</b><div style="font-size:11px;color:var(--muted)">Faculty of Engineering · MSU</div></div></div><h4>รวมกล้องวงจรปิด CCTV ทั้งคณะ</h4><div class="tot">${fmt(all)}<small> ตัว</small></div>
@@ -954,7 +990,7 @@ function bldPopup(b){
   const zc=Object.keys(ZONES).map(z=>[z,R.filter(r=>r.zone===z).length]).filter(x=>x[1]);
   const ph=[...new Set(R.map(r=>r.dkey).filter(Boolean))].sort();
   const idx=S.blds.indexOf(b);
-  modal({icon:b===CONFIG.PARKING?'<i class="bi bi-p-circle-fill"></i>':esc(b),color:gradOf(bc(b)),title:b===CONFIG.PARKING?b:'อาคาร '+b,
+  modal({icon:b===CONFIG.PARKING?'<i class="bi bi-p-circle-fill"></i>':esc(b),color:gradOf(bc(b)),title:bName(b)+(bAlias(b)?' · '+bAlias(b):''),
     sub:n?`กล้องวงจรปิด ${fmt(n)} ตัว · ${pct(n,all).toFixed(1)}% ของทั้งคณะ · อันดับที่ ${rank} จาก ${S.blds.length}`:esc(CONFIG.BUILDING_NOTE[b]||'ยังไม่มีข้อมูลจุดติดตั้งในอาคารนี้'),
     body:n?`<div class="mgrid">
         <div class="fld big"><div class="k"><i class="bi bi-camera-video"></i>จำนวนกล้อง</div><div class="v" style="color:${bc(b)}">${fmt(n)}</div></div>
@@ -969,7 +1005,7 @@ function bldPopup(b){
           <div class="sec"><i class="bi bi-pin-map-fill"></i>ลักษณะพื้นที่</div><div class="tags" style="display:flex;gap:6px;flex-wrap:wrap">${zc.map(([z,c])=>`<span class="tag" style="font-size:12.5px;padding:4px 10px">${zoneH(z)} <b>${c}</b></span>`).join('')}</div></div>
         <div><div class="sec"><i class="bi bi-list-check"></i>รายการจุดติดตั้งทั้งหมด (${R.length} จุด)</div>
           ${gk.map(g=>`<div class="fgroup"><h4><i class="bi bi-layers-fill" style="color:${bc(b)}"></i>${g}<span>${groups[g].length} จุด</span></h4><div class="mlist">${groups[g].map(r=>itemRow(r,false)).join('')}</div></div>`).join('')}</div>
-      </div>`:`<div style="height:280px;display:grid;place-items:center">${bSvg(b,bc(b),'build')}</div><div class="empty" style="padding-top:6px"><i class="bi bi-cone-striped"></i>${CONFIG.BUILDING_NOTE[b]?esc(CONFIG.BUILDING_NOTE[b])+' — ':''}ยังไม่มีการติดตั้งกล้องวงจรปิดในพื้นที่นี้</div>`,
+      </div>`:`<div style="height:300px;display:grid;place-items:center">${bSvg(b,bc(b),(CONFIG.BUILDING_3D[b]||{}).type)}</div><div class="empty" style="padding-top:6px"><i class="bi bi-cloud-arrow-up"></i>${CONFIG.BUILDING_NOTE[b]?esc(CONFIG.BUILDING_NOTE[b])+' — ':''}ยังไม่มีข้อมูลจุดติดตั้งกล้องวงจรปิดใน${esc(bName(b))}<br><small>เมื่อกรอกข้อมูลใน Google Sheets (คอลัมน์อาคาร = ${esc(b)}) ระบบจะแสดงผลอัตโนมัติ</small></div>`,
     foot:`<span class="muted">พื้นที่ ${idx+1} จาก ${S.blds.length}</span>
       <button class="btn" onclick="navBld(-1)"><i class="bi bi-chevron-left"></i>ก่อนหน้า</button><button class="btn" onclick="navBld(1)">ถัดไป<i class="bi bi-chevron-right"></i></button>
       ${n?`<button class="btn b1" onclick="S.f.bld='${esc(b)}';S.page=1;syncSelects();render();closeModal();$('#dataSec').scrollIntoView({behavior:'smooth'})"><i class="bi bi-funnel-fill"></i>กรองตารางเฉพาะอาคารนี้</button>`:''}`});
