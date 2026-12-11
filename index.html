@@ -122,7 +122,7 @@ main.wrap{flex:1}
 .node .circ{position:relative;border-radius:50%;display:grid;place-items:center;transition:.25s;
   background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 10%,#fff),color-mix(in srgb,var(--c) 32%,#cfe0ec));
   box-shadow:0 0 0 5px #fff,0 0 0 7px color-mix(in srgb,var(--c) 45%,transparent),0 14px 30px color-mix(in srgb,var(--c) 25%,transparent)}
-.node .circ svg{width:78%;height:78%}
+.node .circ svg{width:92%;height:92%;filter:drop-shadow(0 6px 8px rgba(24,32,61,.18))}
 .node:hover .circ{transform:scale(1.06);box-shadow:0 0 0 5px #fff,0 0 0 9px var(--c),0 18px 40px color-mix(in srgb,var(--c) 40%,transparent)}
 .node.sel .circ{box-shadow:0 0 0 5px #fff,0 0 0 10px var(--c),0 18px 40px color-mix(in srgb,var(--c) 45%,transparent)}
 .node .circ::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--c);opacity:0;animation:ring 3s ease-out infinite;animation-delay:var(--d)}
@@ -327,7 +327,7 @@ footer a{color:var(--blue);text-decoration:none}
   <section class="kpis" id="kpis"></section>
 
   <section class="panel" style="margin-bottom:14px" id="mapSec">
-    <div class="ph"><span class="ib" style="background:var(--grad)"><i class="bi bi-diagram-3-fill"></i></span><h3>ผังจำนวนจุดติดตั้งระบบรักษาความปลอดภัยด้วยกล้องวงจรปิด CCTV</h3><small>ขนาดวงกลมตามจำนวนกล้อง · คลิกอาคารเพื่อดูรายละเอียด</small></div>
+    <div class="ph"><span class="ib" style="background:var(--grad)"><i class="bi bi-diagram-3-fill"></i></span><h3>ผังจำนวนจุดติดตั้งระบบรักษาความปลอดภัยด้วยกล้องวงจรปิด CCTV</h3><small>ขนาดวงกลมเทียบขนาดอาคารจริง · ตัวเลขคือจำนวนกล้อง · คลิกอาคารเพื่อดูรายละเอียด</small></div>
     <div class="mapwrap" id="map"></div>
     <div class="contact" id="contact">
       <div class="av"><i class="bi bi-headset"></i></div>
@@ -403,7 +403,17 @@ const CONFIG = {
   BUILDING_NOTE : { EN8:'อาคารกำลังก่อสร้าง' },  // หมายเหตุอาคารที่ยังไม่มีจุดติดตั้ง
   // ตำแหน่งวงกลมบนผัง (x,y เป็น % ของพื้นที่) — อาคารที่ไม่ได้กำหนดจะจัดวางอัตโนมัติ
   MAP_POS : { EN1:[84,60], EN2:[87,19], 'ลานจอดรถจักรยานยนต์':[70,17], EN3:[40,30], EN4:[56,40],
-              EN5:[65,72], EN6:[49,78], EN7:[33,74], EN8:[14,72] },
+              EN5:[65,72], EN6:[49,78], EN7:[33,74], EN8:[15,70] },
+  // รูปทรงอาคาร 3D: w=ความยาว, d=ความลึก, f=จำนวนชั้น, size=ขนาดวงกลมบนผัง (เทียบขนาดอาคารจริง)
+  // type: main=อาคารหลัก, build=กำลังก่อสร้าง, std=ทั่วไป · จำนวนชั้นจะเพิ่มอัตโนมัติตามชั้นที่พบในข้อมูล
+  BUILDING_3D : {
+    EN8:{w:8, d:4.5, f:8, size:1.00, type:'build'},
+    EN1:{w:9, d:3.4, f:4, size:0.96, type:'main'},
+    EN3:{w:6.5, d:3.2, f:4, size:0.80},
+    EN2:{w:5, d:3, f:3, size:0.68}, EN4:{w:5, d:3, f:3, size:0.70}, EN5:{w:5.5, d:3.4, f:2, size:0.70},
+    EN6:{w:4.5, d:3, f:2, size:0.64}, EN7:{w:5, d:3, f:3, size:0.68},
+    'ลานจอดรถจักรยานยนต์':{w:6, d:3, size:0.64}
+  },
   CONTACT : { name:'นายปัญญา จีระฉัตร', position:'นักวิชาการโสตทัศนศึกษา', tel:'087-235-9848',
               email:'panya.j@msu.ac.th', form:'' }   // form: ใส่ลิงก์แบบฟอร์มขอรับบริการ (ถ้ามี)
 };
@@ -692,44 +702,112 @@ function renderBuildings(){
 }
 
 /* ---------- Building map ---------- */
-function bSvg(label,c,kind){
-  if(kind==='park') return `<svg viewBox="0 0 200 140"><rect x="18" y="118" width="164" height="4" rx="2" fill="#2a3150"/>
-    <path d="M14 46 L186 38 L186 50 L14 58Z" fill="#3b4566"/><rect x="40" y="34" width="120" height="14" rx="3" fill="#fff" stroke="#3b4566" stroke-width="2"/>
-    <text x="100" y="45" text-anchor="middle" font-family="Prompt" font-size="9" font-weight="700" fill="#18203d">MOTORCYCLE PARKING</text>
-    <circle cx="170" cy="41" r="5" fill="#fff" stroke="#3b4566" stroke-width="2"/><path d="M168 41h4M170 39v4" stroke="${c}" stroke-width="1.6"/>
-    <rect x="22" y="56" width="5" height="62" fill="#566086"/><rect x="173" y="50" width="5" height="68" fill="#566086"/>
-    ${[['#ef4444',40],['#2f6bff',72],['#f5a524',104],['#ff3d7f',136]].map(([k,x])=>`<g transform="translate(${x},86)"><circle cx="0" cy="26" r="7" fill="#18203d"/><circle cx="24" cy="26" r="7" fill="#18203d"/><circle cx="0" cy="26" r="3" fill="#cfd6e6"/><circle cx="24" cy="26" r="3" fill="#cfd6e6"/>
-      <path d="M0 26 L8 12 L20 12 L24 26" fill="none" stroke="#18203d" stroke-width="3"/><path d="M4 14 Q12 2 22 8 L20 16 L6 18Z" fill="${k}"/><path d="M20 8 l6 -6" stroke="#18203d" stroke-width="3" stroke-linecap="round"/></g>`).join('')}
-    <g transform="translate(150,58)"><rect width="16" height="9" rx="2" fill="#fff" stroke="#18203d" stroke-width="1.5"/><circle cx="4" cy="4.5" r="2" fill="#ef4444"/></g></svg>`;
-  const con=kind==='build';
-  return `<svg viewBox="0 0 200 140"><rect x="10" y="120" width="180" height="4" rx="2" fill="#2a3150"/>
-    <rect x="28" y="56" width="34" height="64" fill="${con?'#c7ccd8':'#9b3b32'}"/>
-    ${Array.from({length:6},(_,i)=>`<path d="M28 ${62+i*10}h34" stroke="${con?'#b3b9c7':'#7f2f28'}" stroke-width="1"/>`).join('')}
-    <rect x="34" y="40" width="14" height="80" fill="${con?'#d5d9e2':'#e9ecf2'}"/>
-    <path d="M44 30 L170 26 L172 36 L44 42Z" fill="${con?'#aab1c2':'#cfd5e1'}"/>
-    <rect x="50" y="40" width="108" height="80" fill="${con?'#e3e6ee':'#25304f'}" ${con?'stroke="#9aa2b6" stroke-dasharray="4 3" stroke-width="1.5"':''}/>
-    ${con?'':Array.from({length:5},(_,i)=>`<path d="M${50+i*21.6} 40v80" stroke="#3d4a72" stroke-width="1.4"/>`).join('')+Array.from({length:4},(_,i)=>`<path d="M50 ${56+i*16}h108" stroke="#3d4a72" stroke-width="1.4"/>`).join('')}
-    ${con?'':`<path d="M54 44 L78 44 L60 70Z" fill="#fff" opacity=".12"/>`}
-    <rect x="158" y="44" width="22" height="76" fill="${con?'#d5d9e2':'#e9ecf2'}"/>
-    <circle cx="169" cy="58" r="6" fill="none" stroke="#9aa2b6" stroke-width="2" stroke-dasharray="3 2"/>
-    <path d="M164 74h8v8h6M168 88h-6v10h10M166 104v10" stroke="#aab1c2" stroke-width="1.4" fill="none"/>
-    <rect x="${con?60:56}" y="${con?72:74}" width="${con?88:96}" height="${con?22:26}" rx="3" fill="${con?'#fff':c}" ${con?'stroke="#f5a524" stroke-width="2"':''}/>
-    <text x="104" y="${con?88:93}" text-anchor="middle" font-family="Prompt" font-weight="700" font-size="${con?15:19}" fill="${con?'#b26e00':'#fff'}">${esc(label)}</text>
-    ${con?`<path d="M178 120V12M178 14h-60M178 14l-12 12M140 14v26" stroke="#f5a524" stroke-width="3" fill="none"/><rect x="134" y="40" width="12" height="7" fill="#f5a524"/>
-      <path d="M14 120l6-14 6 14Z" fill="#ff8a1f"/><path d="M16.5 114h7" stroke="#fff" stroke-width="2"/>
-      <rect x="54" y="104" width="100" height="10" fill="url(#hz)"/><defs><pattern id="hz" width="12" height="10" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><rect width="6" height="10" fill="#f5a524"/><rect x="6" width="6" height="10" fill="#18203d"/></pattern></defs>`:''}
-  </svg>`;
+/* ---------- 3D isometric buildings ---------- */
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=amt<0?0:255,a=Math.abs(amt);
+  r=Math.round((t-r)*a+r);g=Math.round((t-g)*a+g);b=Math.round((t-b)*a+b);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+let isoUid=0;
+function bSvg(b,c,kind){
+  const uid='i'+(++isoUid), cfg=Object.assign({w:4.5,d:3,f:3,type:'std'},CONFIG.BUILDING_3D[b]||{});
+  if(kind==='build')cfg.type='build';
+  if(b===CONFIG.PARKING)cfg.type='park';
+  const dataF=Math.max(0,...S.recs.filter(r=>r.b===b&&r.floor!=null).map(r=>r.floor));
+  if(cfg.type!=='build'&&cfg.type!=='park')cfg.f=Math.max(cfg.f,dataF);
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  const XY=(x,y,z)=>{const X=(x-y)*8.66,Y=(x+y)*5-z*10;minX=Math.min(minX,X);maxX=Math.max(maxX,X);minY=Math.min(minY,Y);maxY=Math.max(maxY,Y);return [X,Y];};
+  const P=(x,y,z)=>XY(x,y,z).map(v=>v.toFixed(1)).join(',');
+  const poly=(pts,fill,ex='')=>`<polygon points="${pts.join(' ')}" fill="${fill}" ${ex}/>`;
+  const line=(a,b2,col,w)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b2[0].toFixed(1)}" y2="${b2[1].toFixed(1)}" stroke="${col}" stroke-width="${w}"/>`;
+  const box=(x,y,z,W,D,H,cf,cs,ct,ex='')=>
+      poly([P(x,y+D,z),P(x+W,y+D,z),P(x+W,y+D,z+H),P(x,y+D,z+H)],cf,ex)
+    + poly([P(x+W,y,z),P(x+W,y+D,z),P(x+W,y+D,z+H),P(x+W,y,z+H)],cs,ex)
+    + poly([P(x,y,z+H),P(x+W,y,z+H),P(x+W,y+D,z+H),P(x,y+D,z+H)],ct,ex);
+  const winsF=(x,y,W,z0,fl,fill,cw=1)=>{let o='';const n=Math.max(1,Math.round(W/cw)),w=W/n;
+    for(let f=0;f<fl;f++)for(let k=0;k<n;k++){const a=x+k*w+.16,bb=x+(k+1)*w-.16,z=z0+f+.3,zt=z0+f+.82;o+=poly([P(a,y,z),P(bb,y,z),P(bb,y,zt),P(a,y,zt)],fill);}return o;};
+  const winsS=(x,y,D,z0,fl,fill,cw=1)=>{let o='';const n=Math.max(1,Math.round(D/cw)),w=D/n;
+    for(let f=0;f<fl;f++)for(let k=0;k<n;k++){const a=y+k*w+.16,bb=y+(k+1)*w-.16,z=z0+f+.3,zt=z0+f+.82;o+=poly([P(x,a,z),P(x,bb,z),P(x,bb,zt),P(x,a,zt)],fill);}return o;};
+  // sign plate drawn on a front (y = const) facade, text skewed into the plane
+  const sign=(x,y,z,W,txt,bg,fg='#fff',fs=9)=>{const [X,Y]=XY(x,y,z+1.3);
+    return poly([P(x,y,z),P(x+W,y,z),P(x+W,y,z+1.3),P(x,y,z+1.3)],bg,'stroke="#fff" stroke-width="1"')
+      +`<text transform="matrix(.866 .5 0 1 ${X.toFixed(1)} ${Y.toFixed(1)})" x="${W*5}" y="${(6.5+fs*.38).toFixed(1)}" text-anchor="middle" font-family="Prompt,sans-serif" font-weight="700" font-size="${fs}" fill="${fg}">${esc(txt)}</text>`;};
+  const tree=(x,y,s=1)=>{const [X,Y]=XY(x,y,0);XY(x,y,2.2*s);
+    return `<ellipse cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" rx="${5*s}" ry="${2.4*s}" fill="rgba(0,0,0,.12)"/><rect x="${(X-.9).toFixed(1)}" y="${(Y-9*s).toFixed(1)}" width="1.8" height="${9*s}" fill="#8a5a3c"/>
+      <circle cx="${X.toFixed(1)}" cy="${(Y-13*s).toFixed(1)}" r="${7*s}" fill="#2fa86a"/><circle cx="${(X-2*s).toFixed(1)}" cy="${(Y-15*s).toFixed(1)}" r="${4*s}" fill="#4cc584"/>`;};
+  const glass=`url(#${uid}g)`, glassS=`url(#${uid}s)`;
+  const defs=`<defs><linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ccbff"/><stop offset="1" stop-color="#3e76c8"/></linearGradient>
+    <linearGradient id="${uid}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d8fd4"/><stop offset="1" stop-color="#2c548f"/></linearGradient>
+    <pattern id="${uid}h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#f5a524"/><rect x="3" width="3" height="6" fill="#18203d"/></pattern></defs>`;
+  let g='';const W=cfg.w,D=cfg.d,F=cfg.f;
+  // ground plate (lawn) + walkway + soft shadow
+  const gx=-1.2,gy=-1.2,GW=W+2.6,GD=D+2.8;
+  g+=box(gx,gy,-.35,GW,GD,.35,'#b9d8b0','#9fc596','#d6ecd0');
+  g+=poly([P(W*.5-.8,D,0),P(W*.5+.8,D,0),P(W*.5+.8,gy+GD,0),P(W*.5-.8,gy+GD,0)],'#eef1f5');
+  g+=poly([P(0,0,0),P(W+.5,0,0),P(W+.5,D+.4,0),P(0,D+.4,0)],'rgba(30,40,70,.12)');
+  g+=tree(-.6,-.5,.9);
+  const wall='#f3f5f9', wallS='#cfd6e2', roof='#e2e7ef';
+  if(cfg.type==='park'){
+    const RD=D-1.3;[[0,0],[W,0],[0,RD],[W,RD]].forEach(([x,y])=>g+=box(x-.08,y-.08,0,.16,.16,y?2.3:2.8,'#7a849e','#5d6680','#8d97b0'));
+    g+=poly([P(-.3,-.3,2.85),P(W+.3,-.3,2.85),P(W+.3,RD+.3,2.3),P(-.3,RD+.3,2.3)],'#4b5578')
+      +poly([P(-.3,RD+.3,2.3),P(W+.3,RD+.3,2.3),P(W+.3,RD+.3,1.85),P(-.3,RD+.3,1.85)],c)
+      +poly([P(W+.3,-.3,2.85),P(W+.3,RD+.3,2.3),P(W+.3,RD+.3,1.85),P(W+.3,-.3,2.4)],shade(c,-.3));
+    const [X,Y]=XY(-.3,RD+.3,2.3);
+    g+=`<text transform="matrix(.866 .5 0 1 ${X.toFixed(1)} ${Y.toFixed(1)})" x="${(W+.6)*5}" y="3.4" text-anchor="middle" font-family="Prompt" font-weight="700" font-size="3.4" fill="#fff">MOTORCYCLE PARKING</text>`;
+    ['#ef4444','#2f6bff','#f5a524','#ff3d7f','#12b76a'].forEach((col,k)=>{const x=.5+k*1.05,y=D-.5;
+      g+=poly([P(x,y,.25),P(x+.7,y,.25),P(x+.7,y,.75),P(x+.2,y,.95),P(x,y,.7)],col)+poly([P(x+.15,y,.9),P(x+.45,y,.9),P(x+.45,y,1.05),P(x+.15,y,1.05)],'#18203d');
+      const a=XY(x+.08,y,.18),b2=XY(x+.72,y,.18);
+      g+=`<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="2.3" fill="#18203d"/><circle cx="${b2[0].toFixed(1)}" cy="${b2[1].toFixed(1)}" r="2.3" fill="#18203d"/>`;});
+  }else if(cfg.type==='build'){
+    const done=Math.min(3,F);
+    g+=box(0,0,0,W,D,done,'#e6e9ef','#c3c9d4','#d7dce5');
+    g+=winsF(0,D,W,0,done,'#9fb3cf',1.2)+winsS(W,0,D,0,done,'#7f93b0',1.2);
+    for(let z=done;z<=F;z++){g+=box(0,0,z,W,D,.14,'#c9ced8','#aeb4c1','#dde1e8');
+      if(z<F){for(let k=0;k<=4;k++)g+=box(k*W/4-.1,D-.1,z+.14,.2,.2,.86,'#b3b9c6','#9aa1b0','#c9ced8');
+        for(let k=0;k<3;k++)g+=box(W-.1,k*D/3-.1,z+.14,.2,.2,.86,'#b3b9c6','#9aa1b0','#c9ced8');}}
+    g+=poly([P(W+.05,0,done),P(W+.05,D,done),P(W+.05,D,done+2),P(W+.05,0,done+2)],'rgba(18,183,106,.28)','stroke="#12b76a" stroke-width=".4"');
+    // tower crane
+    const cx=W+1.4,cy=D*.35,ch=F+3.2;
+    g+=box(cx-.2,cy-.2,0,.4,.4,ch,'#f5a524','#d48806','#ffc53d');
+    for(let z=0;z<ch-.8;z+=.8)g+=line(XY(cx-.2,cy+.2,z),XY(cx+.2,cy+.2,z+.8),'#b26e00',.5);
+    g+=box(-1.5,cy-.12,ch,cx+3.2,.24,.3,'#f5a524','#d48806','#ffc53d');
+    g+=box(cx+.9,cy-.3,ch-.5,.8,.6,.5,'#566086','#3b4566','#7a849e');
+    const hk=XY(W*.35,cy,F+.6);
+    g+=line(XY(W*.35,cy,ch),hk,'#18203d',.6)+`<rect x="${(hk[0]-2).toFixed(1)}" y="${hk[1].toFixed(1)}" width="4" height="3" fill="#18203d"/>`;
+    // hoarding fence + sign + cones
+    g+=poly([P(-.6,D+.9,0),P(W+.6,D+.9,0),P(W+.6,D+.9,.6),P(-.6,D+.9,.6)],`url(#${uid}h)`);
+    g+=sign(W*.5-1.8,D+.9,.6,3.6,b,'#fff','#b26e00',10);
+    [[-.9,D+1.4],[W+.9,D+1.4]].forEach(([x,y])=>{const [X,Y]=XY(x,y,0);g+=`<path d="M${(X-3).toFixed(1)} ${Y.toFixed(1)}L${X.toFixed(1)} ${(Y-8).toFixed(1)}L${(X+3).toFixed(1)} ${Y.toFixed(1)}Z" fill="#ff8a1f"/><path d="M${(X-1.6).toFixed(1)} ${(Y-3.2).toFixed(1)}h3.2" stroke="#fff" stroke-width="1.2"/>`;});
+  }else{
+    const H=F, isMain=cfg.type==='main';
+    g+=box(0,0,0,W,D,H,wall,wallS,roof);
+    g+=winsF(0,D,W,0,F,glass,isMain?1.1:1)+winsS(W,0,D,0,F,glassS,1);
+    for(let f=1;f<F;f++)g+=`<polyline points="${[P(0,D,f),P(W,D,f),P(W,0,f)].join(' ')}" fill="none" stroke="#dfe4ec" stroke-width=".6"/>`;
+    g+=box(-.05,-.05,H,W+.1,D+.1,.28,c,shade(c,-.25),shade(c,.35));          // coloured parapet
+    g+=box(W*.6,D*.25,H+.28,1,.8,.45,'#d9dee7','#b8bfcc','#eef1f5');         // rooftop unit
+    if(isMain){
+      [0,W-.35].forEach(x=>g+=box(x,D-.01,0,.35,.25,H,'#a8443a','#86352d','#c45a4f'));   // brick fins
+      const ax=W*.5-1.3;
+      g+=box(ax,D-.4,0,2.6,1,H+.45,glass,glassS,shade(c,.25));             // central glass atrium (front)
+      for(let f=1;f<=H;f++)g+=`<polyline points="${[P(ax,D+.6,f),P(ax+2.6,D+.6,f)].join(' ')}" stroke="rgba(255,255,255,.6)" stroke-width=".6"/>`;
+      g+=box(ax-.5,D+.6,1,3.6,1.1,.2,c,shade(c,-.25),shade(c,.3));          // entrance canopy
+      g+=sign(ax-.2,D+.6,H-1.1,3,b,c,'#fff',11);
+    }else{
+      g+=box(W*.5-.75,D,0,1.5,.5,1.1,glass,glassS,shade(c,.3));            // entrance
+      g+=sign(W*.5-1.3,D,Math.max(1.2,H-1.4),2.6,b,c,'#fff',10);
+    }
+  }
+  g+=tree(W+.7,D+1.1,1)+tree(-.8,D+.9,.8);
+  const m=6;
+  return `<svg viewBox="${(minX-m).toFixed(1)} ${(minY-m).toFixed(1)} ${(maxX-minX+2*m).toFixed(1)} ${(maxY-minY+2*m).toFixed(1)}" xmlns="http://www.w3.org/2000/svg">${defs}${g}</svg>`;
 }
 function renderMap(){
   const M=$('#map'); if(!M)return;
   const per=S.blds.map(b=>[b,sum(S.recs.filter(r=>r.b===b),'n')]), all=per.reduce((a,x)=>a+x[1],0), max=Math.max(1,...per.map(x=>x[1]));
-  const small=window.innerWidth<=900, W=M.clientWidth||1200, base=small?150:Math.min(W*0.17,250);
+  const small=window.innerWidth<=900, W=M.clientWidth||1200, base=small?170:Math.min(W*0.165,270);
   // auto-position for buildings not in MAP_POS
   const free=[[30,40],[75,85],[52,55],[22,88],[90,88]];let fi=0;
   const nodes=per.map(([b,n],i)=>{
     const pos=CONFIG.MAP_POS[b]||free[fi++%free.length], none=!n, note=CONFIG.BUILDING_NOTE[b];
-    const size=Math.round(none?base*0.72:base*(0.5+0.5*Math.sqrt(n/max)));
-    const kind=b===CONFIG.PARKING?'park':(none?'build':'bld');
+    const size=Math.round(base*((CONFIG.BUILDING_3D[b]||{}).size||0.68));
+    const kind=(CONFIG.BUILDING_3D[b]||{}).type||'std';
     const R=S.recs.filter(r=>r.b===b), dv=sum(R,'dvr'), nv=sum(R,'nvr');
     return `<div class="node ${none?'none':''} ${S.f.bld===b?'sel':''}" data-b="${esc(b)}" style="--c:${bc(b)};--d:${(i*.37)%3}s;left:${pos[0]}%;top:${pos[1]}%;animation-delay:${i*0.06}s"
       title="${esc(b)}: ${n} ตัว${dv?' · DVR '+dv:''}${nv?' · NVR '+nv:''}">
@@ -886,11 +964,12 @@ function bldPopup(b){
         <div class="fld wide"><div class="k"><i class="bi bi-calendar-event"></i>วันที่ติดตั้ง</div><div class="v">${ph.map(k=>`ระยะที่ ${phaseNo(k)} · ${thDate(new Date(k+'T00:00'),{day:'numeric',month:'long',year:'numeric'})} (${fmt(sum(R.filter(r=>r.dkey===k),'n'))} ตัว)`).join('<br>')||'-'}</div></div>
       </div>
       <div class="mcols" style="margin-top:4px">
-        <div><div class="sec"><i class="bi bi-bar-chart-fill"></i>จำนวนกล้องรายชั้น</div><div style="height:${Math.max(160,gk.length*38)}px"><canvas id="mcF"></canvas></div>
+        <div><div style="background:radial-gradient(circle at 50% 40%,color-mix(in srgb,${bc(b)} 14%,#fff),#f4f7fc);border:1px solid var(--line);border-radius:14px;padding:10px;height:210px;display:grid;place-items:center">${bSvg(b,bc(b),(CONFIG.BUILDING_3D[b]||{}).type)}</div>
+          <div class="sec"><i class="bi bi-bar-chart-fill"></i>จำนวนกล้องรายชั้น</div><div style="height:${Math.max(160,gk.length*38)}px"><canvas id="mcF"></canvas></div>
           <div class="sec"><i class="bi bi-pin-map-fill"></i>ลักษณะพื้นที่</div><div class="tags" style="display:flex;gap:6px;flex-wrap:wrap">${zc.map(([z,c])=>`<span class="tag" style="font-size:12.5px;padding:4px 10px">${zoneH(z)} <b>${c}</b></span>`).join('')}</div></div>
         <div><div class="sec"><i class="bi bi-list-check"></i>รายการจุดติดตั้งทั้งหมด (${R.length} จุด)</div>
           ${gk.map(g=>`<div class="fgroup"><h4><i class="bi bi-layers-fill" style="color:${bc(b)}"></i>${g}<span>${groups[g].length} จุด</span></h4><div class="mlist">${groups[g].map(r=>itemRow(r,false)).join('')}</div></div>`).join('')}</div>
-      </div>`:`<div class="empty"><i class="bi bi-cone-striped"></i>${CONFIG.BUILDING_NOTE[b]?esc(CONFIG.BUILDING_NOTE[b])+' — ':''}ยังไม่มีการติดตั้งกล้องวงจรปิดในพื้นที่นี้</div>`,
+      </div>`:`<div style="height:280px;display:grid;place-items:center">${bSvg(b,bc(b),'build')}</div><div class="empty" style="padding-top:6px"><i class="bi bi-cone-striped"></i>${CONFIG.BUILDING_NOTE[b]?esc(CONFIG.BUILDING_NOTE[b])+' — ':''}ยังไม่มีการติดตั้งกล้องวงจรปิดในพื้นที่นี้</div>`,
     foot:`<span class="muted">พื้นที่ ${idx+1} จาก ${S.blds.length}</span>
       <button class="btn" onclick="navBld(-1)"><i class="bi bi-chevron-left"></i>ก่อนหน้า</button><button class="btn" onclick="navBld(1)">ถัดไป<i class="bi bi-chevron-right"></i></button>
       ${n?`<button class="btn b1" onclick="S.f.bld='${esc(b)}';S.page=1;syncSelects();render();closeModal();$('#dataSec').scrollIntoView({behavior:'smooth'})"><i class="bi bi-funnel-fill"></i>กรองตารางเฉพาะอาคารนี้</button>`:''}`});
