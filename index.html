@@ -53,6 +53,17 @@ main.wrap{flex:1}
 .btn.on{background:#18203d;color:#fff;border-color:#18203d} .btn.on i{color:#fff}
 .btn.spin i{animation:spin 1s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
 
+.ill{width:100%;height:100%;display:block;overflow:visible}
+.ico{display:inline-block;vertical-align:middle;flex-shrink:0}
+.logo svg{width:86%;height:86%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.kpi .ic.svg{width:78px;height:58px;right:10px;top:8px;opacity:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));z-index:1}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.legend .lg{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
+.legend .lg .ico{width:64px;height:48px}
+.legend b{display:block;font-size:13.5px;font-weight:600}.legend small{color:var(--muted);font-size:12px;line-height:1.35;display:block}
+.loader .lcam{width:150px;height:112px;animation:pan 2.4s ease-in-out infinite;transform-origin:10% 50%}
+@keyframes pan{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+
 /* ---------- Status strip ---------- */
 .strip{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 2px}
 .chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--muted);text-decoration:none}
@@ -142,7 +153,7 @@ main.wrap{flex:1}
 .mapinfo .rk i{display:block;height:7px;border-radius:7px;background:#eef1f7;overflow:hidden}
 .mapinfo .rk i span{display:block;height:100%;border-radius:7px}
 .mapinfo .rk em{font-style:normal;width:62px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mapcam{width:38px;height:38px;border-radius:50%;background:#ffd21f;display:grid;place-items:center;color:#18203d;font-size:18px;box-shadow:0 0 0 3px #18203d;flex-shrink:0}
+.mapcam{width:58px;height:44px;flex-shrink:0}
 .contact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(90deg,#f6f2ff,#eef4ff);border:1px solid #e4dcfb}
 .contact .av{width:42px;height:42px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:20px;flex-shrink:0}
 .contact div{line-height:1.45;font-size:13px;color:var(--muted)} .contact div b{color:var(--ink);font-weight:600}
@@ -226,12 +237,13 @@ td.loc{min-width:280px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
 .cam{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:.18s}
 .cam:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-.cam .scr{height:108px;position:relative;display:grid;place-items:center;color:rgba(255,255,255,.85);font-size:32px;overflow:hidden;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 70%,#0d1330),#141a38)}
-.cam .scr::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 4px)}
-.cam .rec{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.4);color:#fff;font-size:10.5px;padding:2px 8px;border-radius:6px;display:flex;gap:5px;align-items:center;z-index:1}
+.cam .scr{height:118px;position:relative;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 50% 40%,#fff,color-mix(in srgb,var(--c) 16%,#eef2f8))}
+.cam .scr .ill{width:auto;height:84px;filter:drop-shadow(0 8px 10px rgba(24,32,61,.18))}
+.cam .scr .ts{color:var(--muted)!important}
+.cam .rec{position:absolute;top:8px;left:8px;background:rgba(24,32,61,.78);color:#fff;font-size:10.5px;padding:2px 8px;border-radius:6px;display:flex;gap:5px;align-items:center;z-index:1}
 .cam .rec::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff3d3d;animation:blink 1.4s infinite}
-.cam .bn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.92);color:var(--ink);font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:7px;z-index:1}
+.cam .bn{position:absolute;top:8px;right:8px;background:var(--c);color:#fff!important;color:var(--ink);font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:7px;z-index:1}
 .cam .ts{position:absolute;bottom:7px;left:9px;font-size:10.5px;color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums;z-index:1}
 .cam .rcd{position:absolute;bottom:7px;right:8px;display:flex;gap:4px;z-index:1}
 .cam .bd{padding:10px 12px}
@@ -247,6 +259,7 @@ td.loc{min-width:280px}
 .modal{background:#fff;border-radius:20px;width:min(1040px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.28);animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes pop{from{transform:translateY(16px) scale(.97);opacity:0}}
 .mh{padding:18px 22px;background:var(--grad);color:#fff;display:flex;align-items:center;gap:14px}
+.mh .mi svg{width:90%;height:90%}
 .mh .mi{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:22px;flex-shrink:0;font-weight:700}
 .mh h2{font-size:19px;font-weight:600;line-height:1.3}
 .mh p{font-size:12.5px;opacity:.92}
@@ -311,14 +324,14 @@ footer a{color:var(--blue);text-decoration:none}
 </head>
 <body>
 
-<div class="loader" id="loader"><div class="ring"></div><p>กำลังเชื่อมต่อข้อมูลจาก Google Sheets…</p></div>
+<div class="loader" id="loader"><div class="lcam" id="lcam"></div><div class="ring" style="width:40px;height:40px;border-width:4px"></div><p>กำลังเชื่อมต่อข้อมูลจาก Google Sheets…</p></div>
 <div class="kbar"><span id="kbar"></span></div>
 
 <!-- ============================ HEADER ============================ -->
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <div class="logo"><i class="bi bi-camera-video-fill"></i></div>
+      <div class="logo" id="logo"></div>
       <div>
         <h1>ระบบรายงานจุดติดตั้ง <b>กล้องวงจรปิด CCTV</b></h1>
         <small>คณะวิศวกรรมศาสตร์ มหาวิทยาลัยมหาสารคาม</small>
@@ -352,6 +365,7 @@ footer a{color:var(--blue);text-decoration:none}
   <section class="panel" style="margin-bottom:14px" id="mapSec">
     <div class="ph"><span class="ib" style="background:var(--grad)"><i class="bi bi-diagram-3-fill"></i></span><h3>ผังจำนวนจุดติดตั้งระบบรักษาความปลอดภัยด้วยกล้องวงจรปิด CCTV</h3><small>ขนาดวงกลมเทียบขนาดอาคารจริง · ตัวเลขคือจำนวนกล้อง · คลิกอาคารเพื่อดูรายละเอียด</small></div>
     <div class="mapwrap" id="map"></div>
+    <div class="legend" id="legend"></div>
     <div class="contact" id="contact">
       <div class="av"><i class="bi bi-headset"></i></div>
       <div>ติดต่อสอบถาม / แจ้งปัญหาระบบกล้องวงจรปิด<br><b id="cName"></b> · <span id="cPos"></span> · โทร <a class="tel" id="cTel"></a></div>
@@ -376,7 +390,7 @@ footer a{color:var(--blue);text-decoration:none}
     <div class="ph" style="margin-top:16px"><span class="ib" style="background:var(--orange)"><i class="bi bi-sort-down"></i></span><h3>ตารางจัดลำดับความสำคัญรายอาคาร</h3><small>คลิกแถวเพื่อดูรายละเอียดอาคาร</small></div>
     <div id="prio"></div>
     <div class="method"><b><i class="bi bi-info-circle"></i> ระเบียบวิธีและสมมติฐาน:</b>
-      ทุกตัวเลขคำนวณจาก Google Sheets ณ เวลาที่โหลดหน้า · จำนวนชั้นของอาคารใช้ค่าจริงที่กำหนดใน CONFIG · “ชั้นที่มีกล้อง” วิเคราะห์จากข้อความตำแหน่ง (คำว่า “ชั้นที่…” หรือเลขห้อง เช่น EN-203 = ชั้น 2) สำหรับอาคาร 1 ชั้นถือเป็นชั้น 1 ·
+      ทุกตัวเลขคำนวณจาก Google Sheets ณ เวลาที่โหลดหน้า · จำนวนชั้นของอาคารใช้ค่าจริงที่กำหนดใน CONFIG · “ชั้นที่มีกล้อง” วิเคราะห์จากข้อความตำแหน่ง (คำว่า “ชั้นที่…” หรือเลขห้อง เช่น EN-203 = ชั้น 2) กล้องภายนอก/รอบอาคารนับเป็นการบันทึกภาพระดับชั้น 1 · สำหรับอาคาร 1 ชั้นถือเป็นชั้น 1 ·
       ประมาณการอาคารใหม่ = จำนวนชั้น × ความหนาแน่นกล้อง/ชั้น (ช่วงค่ากลาง–ค่าเฉลี่ยของอาคารที่ติดตั้งแล้ว) · ความจุเครื่องบันทึกสมมติ <span id="recCh"></span> ช่อง/เครื่อง ·
       คะแนนความสำคัญ (0–100) = 40×สัดส่วนชั้นที่ยังไม่มีกล้อง + 25 หากไม่มีเครื่องบันทึกในอาคาร + 20×ระดับความหนาแน่นที่ต่ำกว่าค่ากลาง + 15 หากไม่มีจุดภายนอก (อาคารที่ยังไม่มีกล้อง = 100) · ≥60 เร่งด่วน, 30–59 ควรดำเนินการ, &lt;30 ติดตามผล</div>
   </section>
@@ -485,9 +499,84 @@ const ZONES={
   'ลานจอดรถ'         :{c:'#ff3d7f',i:'bi-p-circle-fill'}
 };
 $('#btnHome').href=CONFIG.HOME_URL;
+
 $('#srcLink').href=`https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/edit#gid=${CONFIG.GID}`;
 function tickClock(){const d=new Date();$('#clkT').textContent=d.toLocaleTimeString('th-TH',{hour12:false});$('#clkD').textContent=d.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
 setInterval(tickClock,1000);tickClock();
+
+/* =====================================================================
+   3D ILLUSTRATIONS — กล้องวงจรปิด (Bullet / Dome) และเครื่องบันทึก (DVR / NVR)
+   ===================================================================== */
+let icU=0;
+/* กล้องแบบ Bullet ติดผนัง (ใช้สื่อจุดภายนอก/รอบอาคาร) */
+function camSvg(accent='#2f6bff',opt={}){
+  const u='c'+(++icU), dark=opt.dark;
+  return `<svg viewBox="0 0 128 96" xmlns="http://www.w3.org/2000/svg" class="ill"><defs>
+    <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#e9edf4"/><stop offset=".8" stop-color="#b9c2d3"/><stop offset="1" stop-color="#8e98ad"/></linearGradient>
+    <linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd6e2"/></linearGradient>
+    <linearGradient id="${u}w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa4b8"/><stop offset=".5" stop-color="#eef1f6"/><stop offset="1" stop-color="#aab3c5"/></linearGradient>
+    <radialGradient id="${u}l" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#9fc3ff"/><stop offset=".25" stop-color="#3a5fb0"/><stop offset=".6" stop-color="#121a33"/><stop offset="1" stop-color="#05070f"/></radialGradient>
+    <linearGradient id="${u}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4462"/><stop offset="1" stop-color="#151a2b"/></linearGradient></defs>
+    <ellipse cx="66" cy="88" rx="44" ry="5" fill="${dark?'rgba(0,0,0,.35)':'rgba(24,32,61,.14)'}"/>
+    <rect x="6" y="20" width="16" height="44" rx="4" fill="url(#${u}w)" stroke="#8e98ad" stroke-width=".8"/>
+    <circle cx="14" cy="27" r="1.8" fill="#7a849e"/><circle cx="14" cy="57" r="1.8" fill="#7a849e"/>
+    <path d="M20 38 L40 50 L40 58 L20 46Z" fill="url(#${u}w)" stroke="#8e98ad" stroke-width=".8"/>
+    <circle cx="42" cy="55" r="6" fill="url(#${u}w)" stroke="#8e98ad" stroke-width=".8"/>
+    <g transform="rotate(12 70 44)">
+      <rect x="34" y="30" width="72" height="30" rx="13" fill="url(#${u}b)" stroke="#8e98ad" stroke-width=".9"/>
+      <rect x="40" y="52" width="58" height="3" rx="1.5" fill="${accent}" opacity=".85"/>
+      <path d="M30 31 Q30 24 38 23 L112 21 Q116 21 116 25 L116 30 L34 33 Z" fill="url(#${u}h)" stroke="#8e98ad" stroke-width=".9"/>
+      <ellipse cx="106" cy="45" rx="7.5" ry="14.5" fill="url(#${u}f)" stroke="#5d6680" stroke-width="1"/>
+      <circle cx="107" cy="45" r="8.4" fill="url(#${u}l)" stroke="#2a3150" stroke-width="1.4"/>
+      <ellipse cx="104.6" cy="41.4" rx="2.6" ry="1.7" fill="#fff" opacity=".85"/>
+      ${[[-1,-11],[2,-10],[-1,11],[2,10]].map(([a,b])=>`<circle cx="${106+a}" cy="${45+b}" r="1.1" fill="#7a1f1f"/>`).join('')}
+      <circle cx="46" cy="38" r="2.2" fill="#ef4444"><animate attributeName="opacity" values="1;.15;1" dur="1.4s" repeatCount="indefinite"/></circle>
+    </g></svg>`;
+}
+/* กล้องแบบ Dome ติดเพดาน (ใช้สื่อจุดภายในอาคาร) */
+function domeSvg(accent='#2f6bff'){
+  const u='d'+(++icU);
+  return `<svg viewBox="0 0 120 96" xmlns="http://www.w3.org/2000/svg" class="ill"><defs>
+    <linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#aab3c5"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa4b8"/></linearGradient>
+    <linearGradient id="${u}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe4ec"/></linearGradient>
+    <radialGradient id="${u}d" cx=".4" cy=".25" r=".85"><stop offset="0" stop-color="#58627f"/><stop offset=".45" stop-color="#232a40"/><stop offset="1" stop-color="#0a0d18"/></radialGradient>
+    <radialGradient id="${u}l" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#a9cbff"/><stop offset=".3" stop-color="#3a5fb0"/><stop offset="1" stop-color="#05070f"/></radialGradient></defs>
+    <rect x="8" y="6" width="104" height="8" rx="2" fill="#eef1f6" opacity=".9"/>
+    <ellipse cx="60" cy="20" rx="44" ry="10" fill="url(#${u}t)" stroke="#a3acbf" stroke-width=".8"/>
+    <path d="M16 20 L16 32 Q60 46 104 32 L104 20 Q60 34 16 20Z" fill="url(#${u}r)" stroke="#a3acbf" stroke-width=".8"/>
+    <path d="M18 33 Q60 46 102 33" fill="none" stroke="${accent}" stroke-width="2.4" opacity=".85"/>
+    <path d="M24 35 Q24 82 60 84 Q96 82 96 35 Q60 47 24 35Z" fill="url(#${u}d)"/>
+    <path d="M30 40 Q32 66 50 76" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".22"/>
+    <ellipse cx="60" cy="58" rx="13" ry="12" fill="#0c101d" stroke="#3a4462" stroke-width="1.5"/>
+    <circle cx="61" cy="59" r="8" fill="url(#${u}l)"/><ellipse cx="58.5" cy="55.5" rx="2.6" ry="1.7" fill="#fff" opacity=".85"/>
+    <circle cx="84" cy="27" r="2" fill="#ef4444"><animate attributeName="opacity" values="1;.15;1" dur="1.4s" repeatCount="indefinite"/></circle>
+    <ellipse cx="60" cy="92" rx="30" ry="3" fill="rgba(24,32,61,.12)"/></svg>`;
+}
+/* เครื่องบันทึก DVR / NVR แบบ 3D */
+function recSvg(kind='dvr'){
+  const u='r'+(++icU), nvr=kind==='nvr', ac=nvr?'#7b3fe4':'#ff8a1f', lb=nvr?'NVR':'DVR';
+  const fr=(x,y)=>`${8+x*.9},${34+x*.257*.9+y}`;          // point on front face
+  return `<svg viewBox="0 0 128 92" xmlns="http://www.w3.org/2000/svg" class="ill"><defs>
+    <linearGradient id="${u}t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d6684"/><stop offset="1" stop-color="#2f3650"/></linearGradient>
+    <linearGradient id="${u}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3149"/><stop offset="1" stop-color="#11152a"/></linearGradient>
+    <linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d2238"/><stop offset="1" stop-color="#2a3149"/></linearGradient></defs>
+    <ellipse cx="66" cy="84" rx="54" ry="5" fill="rgba(24,32,61,.16)"/>
+    <polygon points="8,34 80,52 120,38 48,20" fill="url(#${u}t)"/>
+    ${[0,1,2,3,4,5].map(i=>`<line x1="${40+i*7}" y1="${26+i*1.8}" x2="${66+i*7}" y2="${33+i*1.8}" stroke="#7f88a6" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`).join('')}
+    <polygon points="8,34 80,52 80,74 8,56" fill="url(#${u}f)"/>
+    <polygon points="80,52 120,38 120,60 80,74" fill="url(#${u}s)"/>
+    <polygon points="${fr(0,16)} ${fr(80,16)} ${fr(80,19)} ${fr(0,19)}" fill="${ac}"/>
+    <text transform="matrix(1 .257 0 1 16 40)" x="0" y="12" font-family="Prompt,sans-serif" font-weight="700" font-size="11" fill="#fff" letter-spacing="1">${lb}</text>
+    <polygon points="${fr(40,4)} ${fr(66,4)} ${fr(66,12)} ${fr(40,12)}" fill="#0a0d18" stroke="#4b5578" stroke-width=".6"/>
+    ${[['#22c55e',70],['#38bdf8',74],[ac,78]].map(([c,x])=>{const [a,b]=fr(x,8).split(',');return `<circle cx="${a}" cy="${b}" r="1.6" fill="${c}"><animate attributeName="opacity" values="1;.35;1" dur="${1+x%3*.4}s" repeatCount="indefinite"/></circle>`}).join('')}
+    ${nvr?[0,1,2,3].map(i=>`<rect x="${86+i*7.5}" y="${58-i*2.6}" width="5" height="5" rx=".8" fill="#0a0d18" stroke="${ac}" stroke-width=".9"/>`).join('')
+         :[0,1,2,3].map(i=>`<circle cx="${89+i*7.5}" cy="${60-i*2.6}" r="2.6" fill="#c9a24a" stroke="#6b5420" stroke-width=".8"/><circle cx="${89+i*7.5}" cy="${60-i*2.6}" r=".9" fill="#2a2210"/>`).join('')}
+    ${nvr?`<path d="M100 40 Q104 30 112 34" fill="none" stroke="${ac}" stroke-width="1.6" stroke-linecap="round"/><path d="M103 41 Q105 36 109 38" fill="none" stroke="${ac}" stroke-width="1.6" stroke-linecap="round"/>`:''}
+  </svg>`;
+}
+const camFor=(r,c)=>(r.zone==='ภายนอกอาคาร'||r.zone==='ลานจอดรถ')?camSvg(c):domeSvg(c);
+const icoCam=(c,s=18)=>`<span class="ico" style="width:${s*1.33}px;height:${s}px">${camSvg(c)}</span>`;
+const icoRec=(k,s=18)=>`<span class="ico" style="width:${s*1.4}px;height:${s}px">${recSvg(k)}</span>`;
 
 /* =====================================================================
    STATE
@@ -569,10 +658,11 @@ function parse(resp){
     const loc=normTxt(col.loc>=0?raw[col.loc]:'');
     if(!b&&!loc)return;
     const d=col.date>=0?cellDate(c[col.date]):null;
-    const fl=floorOf(loc);
+    const fl=floorOf(loc), zn=zoneOf(loc,b);
+    if(fl.f==null&&(zn==='ภายนอกอาคาร'||zn==='ลานจอดรถ')){fl.f=1;fl.src='กล้องภายนอก/รอบอาคาร บันทึกภาพระดับชั้น 1';}
     recs.push({id:recs.length,row:ri+2,raw,date:d,dkey:d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'',b:b||'ไม่ระบุอาคาร',loc:loc||'-',
       n:col.total>=0?(cellNum(c[col.total])||0):1,dvr:col.dvr>=0?cellNum(c[col.dvr]):0,nvr:col.nvr>=0?cellNum(c[col.nvr]):0,
-      floor:fl.f,fsrc:fl.src,zone:zoneOf(loc,b),flagHit:col.flags.filter(i=>cellNum(c[i])>0)});
+      floor:fl.f,fsrc:fl.src,zone:zn,flagHit:col.flags.filter(i=>cellNum(c[i])>0)});
   });
   const blds=[...new Set([...flagB,...recs.map(r=>r.b)])].filter(Boolean).sort(bldOrder);
   const dates=[...new Set(recs.map(r=>r.dkey).filter(Boolean))].sort();
@@ -678,7 +768,8 @@ function renderKPI(){
     {k:'out',g:'g5',ic:'bi-tree-fill',lb:'ภายนอกอาคาร / ลานจอด',v:out,u:'จุด',sub:`ภายในอาคาร ${fmt(L.length-out)} จุด`},
     {k:'phase',g:'g4',ic:'bi-calendar2-check-fill',lb:'ติดตั้งล่าสุด',v:lastN,u:'ตัว',sub:lastK?`${thDate(new Date(lastK+'T00:00'))} · ระยะที่ ${phaseNo(lastK)}/${S.dates.length}`:'-'}
   ];
-  $('#kpis').innerHTML=K.map(c=>`<div class="kpi ${c.g}" data-k="${c.k}"><i class="bi ${c.ic} ic"></i><div class="lb">${c.lb}</div><div class="val" data-v="${c.v}">0<small>${c.u}</small></div><div class="sub">${esc(c.sub)}</div><span class="more">ดูรายละเอียด <i class="bi bi-chevron-right"></i></span></div>`).join('');
+  const SV={all:camSvg('#ffd21f',{dark:1}),dvr:recSvg('dvr'),nvr:recSvg('nvr')};
+  $('#kpis').innerHTML=K.map(c=>`<div class="kpi ${c.g}" data-k="${c.k}">${SV[c.k]?`<span class="ic svg">${SV[c.k]}</span>`:`<i class="bi ${c.ic} ic"></i>`}<div class="lb">${c.lb}</div><div class="val" data-v="${c.v}">0<small>${c.u}</small></div><div class="sub">${esc(c.sub)}</div><span class="more">ดูรายละเอียด <i class="bi bi-chevron-right"></i></span></div>`).join('');
   $$('.kpi .val').forEach(el=>countUp(el,+el.dataset.v));
   $$('.kpi').forEach(el=>el.onclick=()=>kpiPopup(el.dataset.k));
 }
@@ -743,7 +834,7 @@ function renderBuildings(){
       <div class="hd"><div class="av">${short}</div><div class="nm">${b===CONFIG.PARKING?'ลานจอดรถ':'อาคาร '+esc(b)}${bAlias(b)?`<small style="color:var(--c);font-weight:500">${esc(bAlias(b))}</small>`:''}<small>${n?`${pct(n,all).toFixed(1)}% ของทั้งหมด`:esc(CONFIG.BUILDING_NOTE[b]||'ยังไม่มีจุดติดตั้ง')}</small></div>
       <div class="big">${fmt(n)}<small>ตัว</small></div></div>
       <div class="bar"><span data-w="${n/max*100}"></span></div>
-      <div class="tags">${dv?`<span class="tag dvr"><i class="bi bi-hdd-fill"></i>DVR ${dv}</span>`:''}${nv?`<span class="tag nvr"><i class="bi bi-hdd-network-fill"></i>NVR ${nv}</span>`:''}
+      <div class="tags">${dv?`<span class="tag dvr">${icoRec('dvr',14)}DVR ${dv}</span>`:''}${nv?`<span class="tag nvr">${icoRec('nvr',14)}NVR ${nv}</span>`:''}
         ${fl.length?`<span class="tag"><i class="bi bi-layers"></i>ชั้น ${fl.length>1?fl[0]+'–'+fl[fl.length-1]:fl[0]}</span>`:''}
         ${ph.length?`<span class="tag"><i class="bi bi-calendar-event"></i>${ph.map(k=>thDate(new Date(k+'T00:00'),{day:'numeric',month:'short',year:'2-digit'})).join(', ')}</span>`:''}</div></div>`;
   }).join('');
@@ -862,6 +953,10 @@ function bSvg(b,c,kind){
       else g+=sign(W*.5-1.3,D,H-1.4,2.6,b,c,'#fff',10);
     }
   }
+  const nCam=S.recs.filter(r=>r.b===b).length;
+  const mini=(x,y,z,rot)=>{const [X,Y]=XY(x,y,z);return `<g transform="translate(${X.toFixed(1)} ${Y.toFixed(1)}) rotate(${rot})"><rect x="-1.2" y="-.7" width="2" height="1.4" fill="#7a849e"/><rect x=".6" y="-1.9" width="8" height="3.8" rx="1.8" fill="#fff" stroke="#7a849e" stroke-width=".5"/><path d="M.4 -2.2 L9.4 -2.4 L9.4 -1.5 L.6 -1.2Z" fill="#dfe4ec"/><circle cx="8.8" cy="0" r="1.5" fill="#18203d"/><circle cx="8.5" cy="-.4" r=".45" fill="#9fc3ff"/><circle cx="3" cy="-.3" r=".6" fill="#ef4444"><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></circle></g>`;};
+  if(nCam&&cfg.type!=='build'&&cfg.type!=='park'){const z=Math.max(.75,cfg.f-.35);g+=mini(W+.02,D+.02,z,28)+mini(0,D+.02,z,152)+mini(W+.02,.2,z,-20);}
+  if(nCam&&cfg.type==='park'){g+=mini(W,D-1.3,2.1,28)+mini(0,D-1.3,2.1,152);}
   if(cfg.motif==='ev'){const x=W*.5+1.05,y=D+.72;
     g+=box(x,y,.14,1.5,.72,.38,c,shade(c,-.25),shade(c,.25))+box(x+.35,y+.06,.52,.78,.6,.28,'#bfe0ff','#8fb8e6',shade(c,.4));
     [[x+.28,y+.72],[x+1.22,y+.72]].forEach(([a,bb])=>{const [X,Y]=XY(a,bb,.14);g+=`<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="1.7" fill="#18203d"/>`;});
@@ -894,11 +989,11 @@ function renderMap(){
     const R=S.recs.filter(r=>r.b===b), dv=sum(R,'dvr'), nv=sum(R,'nvr');
     return `<div class="node ${none?'none':''} ${S.f.bld===b?'sel':''}" data-b="${esc(b)}" style="--c:${bc(b)};--d:${(i*.37)%3}s;left:${pos[0]}%;top:${pos[1]}%;animation-delay:${i*0.06}s"
       title="${esc(b)}: ${n} ตัว${dv?' · DVR '+dv:''}${nv?' · NVR '+nv:''}">
-      <div class="circ" style="width:${size}px;height:${size}px">${bSvg(b,bc(b),kind)}${n?`<span class="badge"><i class="bi bi-camera-video-fill"></i>${pct(n,all).toFixed(1)}%</span>`:`<span class="badge"><i class="bi bi-stars"></i>ใหม่</span>`}</div>
+      <div class="circ" style="width:${size}px;height:${size}px">${bSvg(b,bc(b),kind)}${n?`<span class="badge">${icoCam('#fff',12)}${pct(n,all).toFixed(1)}%</span>`:`<span class="badge"><i class="bi bi-stars"></i>ใหม่</span>`}</div>
       <div class="lbl"><small>CCTV ${esc(b)}${bAlias(b)?' · '+esc(bAlias(b)):''}</small><b>${fmt(n)}<span>ตัว</span></b>${none?`<small style="font-size:11.5px">${esc(note||'รอข้อมูลจุดติดตั้ง')}</small>`:''}</div></div>`;
   }).join('');
   const rank=[...per].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
-  M.innerHTML=`<div class="mapinfo"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span class="mapcam"><i class="bi bi-camera-video-fill"></i></span><div><b style="font-size:13px;letter-spacing:.5px">CCTV SYSTEM</b><div style="font-size:11px;color:var(--muted)">Faculty of Engineering · MSU</div></div></div><h4>รวมกล้องวงจรปิด CCTV ทั้งคณะ</h4><div class="tot">${fmt(all)}<small> ตัว</small></div>
+  M.innerHTML=`<div class="mapinfo"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span class="mapcam">${camSvg('#ffd21f')}</span><div><b style="font-size:13px;letter-spacing:.5px">CCTV SYSTEM</b><div style="font-size:11px;color:var(--muted)">Faculty of Engineering · MSU</div></div></div><h4>รวมกล้องวงจรปิด CCTV ทั้งคณะ</h4><div class="tot">${fmt(all)}<small> ตัว</small></div>
       <div style="font-size:12.5px;color:var(--muted)">${rank.length} อาคาร/พื้นที่ · DVR ${sum(S.recs,'dvr')} · NVR ${sum(S.recs,'nvr')} · ${S.dates.length} ระยะการติดตั้ง</div>
       <div class="rk">${rank.map(([b,n])=>`<div data-b="${esc(b)}"><em>${esc(b===CONFIG.PARKING?'ลานจอด':b)}</em><i><span style="width:${n/max*100}%;background:${bc(b)}"></span></i><b>${fmt(n)}</b></div>`).join('')}</div></div>
 ${nodes}`;
@@ -952,7 +1047,7 @@ function sorted(){
   return L.sort((a,b)=>{const x=g(a),y=g(b);return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'th',{numeric:true}))*dir;});
 }
 const bchip=b=>`<span class="bchip" style="--c:${bc(b)}">${esc(b)}</span>`;
-const yes=(v,t)=>v?`<span class="yes ${t}" title="${t==='d'?'DVR':'NVR'}"><i class="bi bi-check-lg"></i></span>`:'<span class="no">–</span>';
+const yes=(v,t)=>v?`<span title="${t==='d'?'DVR':'NVR'}">${icoRec(t==='d'?'dvr':'nvr',22)}</span>`:'<span class="no">–</span>';
 const zoneH=z=>`<span class="zone"><i class="bi ${ZONES[z].i}" style="color:${ZONES[z].c}"></i>${esc(z)}</span>`;
 function renderData(){
   const L=sorted(),n=L.length,ps=+$('#pgSize').value||n||1,pages=Math.max(1,Math.ceil(n/ps));
@@ -967,7 +1062,7 @@ function renderData(){
     $$('tbody tr').forEach(tr=>tr.onclick=()=>recPopup(+tr.dataset.id));
   }else{
     $('#view').innerHTML='<div class="cards">'+sl.map(r=>`<div class="cam" style="--c:${bc(r.b)}" data-id="${r.id}"><div class="scr"><span class="rec">CAM ${String(r.id+1).padStart(3,'0')}</span><span class="bn">${esc(r.b===CONFIG.PARKING?'ลานจอด':r.b)}</span>
-      <i class="bi ${ZONES[r.zone].i}"></i><span class="ts">${r.date?r.date.toLocaleDateString('th-TH'):''}</span><span class="rcd">${r.dvr?'<span class="tag dvr">DVR</span>':''}${r.nvr?'<span class="tag nvr">NVR</span>':''}</span></div>
+      ${camFor(r,bc(r.b))}<span class="ts">${r.date?r.date.toLocaleDateString('th-TH'):''}</span><span class="rcd">${r.dvr?'<span class="tag dvr">DVR</span>':''}${r.nvr?'<span class="tag nvr">NVR</span>':''}</span></div>
       <div class="bd"><b>${esc(r.loc)}</b><span>${floorLbl(r.floor)} · ${esc(r.zone)}</span></div></div>`).join('')+'</div>';
     $$('.cam').forEach(el=>el.onclick=()=>recPopup(+el.dataset.id));
   }
@@ -1002,17 +1097,17 @@ function recPopup(id){
   const same=S.recs.filter(x=>x!==r&&x.b===r.b&&x.floor===r.floor);
   const bTot=sum(S.recs.filter(x=>x.b===r.b),'n');
   const raw=S.headers.map((h,i)=>`<tr class="${r.flagHit.includes(i)||(i===S.col.dvr&&r.dvr)||(i===S.col.nvr&&r.nvr)?'hit':''}"><td>${esc(h)}</td><td>${esc(r.raw[i])||'<span class="no">–</span>'}</td></tr>`).join('');
-  modal({icon:'<i class="bi bi-camera-video-fill"></i>',color:gradOf(bc(r.b)),title:r.loc,
+  modal({icon:camFor(r,'#ffd21f'),color:gradOf(bc(r.b)),title:r.loc,
     sub:`${r.b===CONFIG.PARKING?r.b:'อาคาร '+esc(r.b)} · ${floorLbl(r.floor)} · จุดติดตั้งที่ ${r.id+1} (แถวที่ ${r.row} ในชีต)`,
     body:`<div class="mgrid">
-      <div class="fld wide"><div class="k"><i class="bi bi-geo-alt-fill"></i>ตำแหน่งจุดที่ติดตั้ง</div><div class="v">${esc(r.loc)}</div></div>
+      <div class="fld wide" style="display:flex;gap:14px;align-items:center"><span class="ico" style="width:96px;height:72px">${camFor(r,bc(r.b))}</span><div><div class="k"><i class="bi bi-geo-alt-fill"></i>ตำแหน่งจุดที่ติดตั้ง</div><div class="v">${esc(r.loc)}</div></div></div>
       <div class="fld"><div class="k"><i class="bi bi-building"></i>อาคาร / พื้นที่</div><div class="v">${bchip(r.b)} <small>มีกล้องทั้งอาคาร ${fmt(bTot)} ตัว</small></div></div>
       <div class="fld"><div class="k"><i class="bi bi-calendar-event"></i>วันที่ติดตั้ง</div><div class="v">${thDate(r.date,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}<br><small>${r.dkey?'ระยะที่ '+phaseNo(r.dkey)+' จาก '+S.dates.length+' ระยะ':''}</small></div></div>
       <div class="fld"><div class="k"><i class="bi bi-layers"></i>ชั้น</div><div class="v">${floorLbl(r.floor)}<br><small>${r.fsrc||'ไม่ระบุในข้อมูล'}</small></div></div>
       <div class="fld"><div class="k"><i class="bi bi-pin-map"></i>ลักษณะพื้นที่</div><div class="v">${zoneH(r.zone)}</div></div>
-      <div class="fld"><div class="k"><i class="bi bi-camera"></i>จำนวนกล้อง</div><div class="v">${fmt(r.n)} ตัว</div></div>
-      <div class="fld"><div class="k"><i class="bi bi-hdd-fill"></i>เครื่องบันทึก DVR</div><div class="v">${r.dvr?'<span class="tag dvr" style="font-size:13px">✔ มี '+r.dvr+' เครื่อง</span>':'ไม่มี'}</div></div>
-      <div class="fld"><div class="k"><i class="bi bi-hdd-network-fill"></i>เครื่องบันทึก NVR</div><div class="v">${r.nvr?'<span class="tag nvr" style="font-size:13px">✔ มี '+r.nvr+' เครื่อง</span>':'ไม่มี'}</div></div>
+      <div class="fld"><div class="k">${icoCam('#2f6bff',14)}จำนวนกล้อง</div><div class="v">${fmt(r.n)} ตัว</div></div>
+      <div class="fld"><div class="k">${icoRec('dvr',16)}เครื่องบันทึก DVR</div><div class="v">${r.dvr?'<span class="tag dvr" style="font-size:13px">✔ มี '+r.dvr+' เครื่อง</span>':'ไม่มี'}</div></div>
+      <div class="fld"><div class="k">${icoRec('nvr',16)}เครื่องบันทึก NVR</div><div class="v">${r.nvr?'<span class="tag nvr" style="font-size:13px">✔ มี '+r.nvr+' เครื่อง</span>':'ไม่มี'}</div></div>
     </div>
     <div class="mcols" style="margin-top:4px">
       <div><div class="sec"><i class="bi bi-table"></i>ข้อมูลต้นฉบับจาก Google Sheets</div><table class="raw">${raw}</table></div>
@@ -1040,9 +1135,9 @@ function bldPopup(b){
   modal({icon:b===CONFIG.PARKING?'<i class="bi bi-p-circle-fill"></i>':esc(b),color:gradOf(bc(b)),title:bName(b)+(bAlias(b)?' · '+bAlias(b):''),
     sub:n?`กล้องวงจรปิด ${fmt(n)} ตัว · ${pct(n,all).toFixed(1)}% ของทั้งคณะ · อันดับที่ ${rank} จาก ${S.blds.length}`:esc(CONFIG.BUILDING_NOTE[b]||'ยังไม่มีข้อมูลจุดติดตั้งในอาคารนี้'),
     body:n?`<div class="mgrid">
-        <div class="fld big"><div class="k"><i class="bi bi-camera-video"></i>จำนวนกล้อง</div><div class="v" style="color:${bc(b)}">${fmt(n)}</div></div>
-        <div class="fld big"><div class="k"><i class="bi bi-hdd-fill"></i>DVR</div><div class="v" style="color:#e07000">${sum(R,'dvr')}</div></div>
-        <div class="fld big"><div class="k"><i class="bi bi-hdd-network-fill"></i>NVR</div><div class="v" style="color:#6a2fd6">${sum(R,'nvr')}</div></div>
+        <div class="fld big"><div class="k">${icoCam(bc(b),16)}จำนวนกล้อง</div><div class="v" style="color:${bc(b)}">${fmt(n)}</div></div>
+        <div class="fld big"><div class="k">${icoRec('dvr',16)}DVR</div><div class="v" style="color:#e07000">${sum(R,'dvr')}</div></div>
+        <div class="fld big"><div class="k">${icoRec('nvr',16)}NVR</div><div class="v" style="color:#6a2fd6">${sum(R,'nvr')}</div></div>
         <div class="fld big"><div class="k"><i class="bi bi-layers"></i>จำนวนชั้นที่ติดตั้ง</div><div class="v">${gk.filter(g=>g!=='ไม่ระบุชั้น').length||'-'}</div></div>
         <div class="fld wide"><div class="k"><i class="bi bi-calendar-event"></i>วันที่ติดตั้ง</div><div class="v">${ph.map(k=>`ระยะที่ ${phaseNo(k)} · ${thDate(new Date(k+'T00:00'),{day:'numeric',month:'long',year:'numeric'})} (${fmt(sum(R.filter(r=>r.dkey===k),'n'))} ตัว)`).join('<br>')||'-'}</div></div>
       </div>
@@ -1075,7 +1170,7 @@ function kpiPopup(k){
   }
   if(k==='dvr'||k==='nvr'){
     const R=L.filter(r=>r[k]);
-    modal({icon:`<i class="bi ${k==='dvr'?'bi-hdd-fill':'bi-hdd-network-fill'}"></i>`,color:k==='dvr'?gradOf('#ff8a1f'):gradOf('#7b3fe4'),title:`จุดที่มีเครื่องบันทึก ${k.toUpperCase()}`,
+    modal({icon:recSvg(k),color:k==='dvr'?gradOf('#ff8a1f'):gradOf('#7b3fe4'),title:`จุดที่มีเครื่องบันทึก ${k.toUpperCase()}`,
       sub:`${k==='dvr'?'Digital Video Recorder':'Network Video Recorder'} · รวม ${sum(R,k)} เครื่อง`,
       body:R.length?`<div class="mlist">${R.map(r=>itemRow(r)).join('')}</div>`:'<div class="empty"><i class="bi bi-hdd"></i>ไม่มีรายการ</div>',
       foot:`<span class="muted">คลิกรายการเพื่อดูรายละเอียด</span><button class="btn b1" onclick="S.f.rec='${k}';S.page=1;syncSelects();render();closeModal();$('#dataSec').scrollIntoView({behavior:'smooth'})"><i class="bi bi-funnel-fill"></i>กรองในตาราง</button>`});
@@ -1303,6 +1398,14 @@ $('#btnExecCopy').onclick=()=>{if(!EXEC)return;const t=$('#execSum').innerText+'
 
 $('#recCh').textContent=CONFIG.REC_CHANNELS;
 /* ---------- START ---------- */
+$('#logo').innerHTML=camSvg('#ffd21f',{dark:1});$('#lcam').innerHTML=camSvg('#2f6bff');
+$('#legend').innerHTML=[
+  [camSvg('#12b76a'),'กล้องแบบ Bullet','สัญลักษณ์จุดติดตั้งภายนอก/รอบอาคาร และลานจอด'],
+  [domeSvg('#2f6bff'),'กล้องแบบ Dome','สัญลักษณ์จุดติดตั้งภายในอาคาร ทางเดิน บันได ห้อง'],
+  [recSvg('dvr'),'DVR · Digital Video Recorder','เครื่องบันทึกสำหรับกล้องระบบอนาล็อก (สาย Coaxial/BNC)'],
+  [recSvg('nvr'),'NVR · Network Video Recorder','เครื่องบันทึกสำหรับกล้องระบบเครือข่าย IP (สาย LAN/PoE)']
+].map(([i,t,d])=>`<div class="lg"><span class="ico">${i}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')
+ +'<div class="lg" style="grid-column:1/-1;background:#fafbfe;border-style:dashed"><small><i class="bi bi-info-circle"></i> ภาพกล้องเป็นสัญลักษณ์สื่อความหมายตามลักษณะพื้นที่ติดตั้ง ไม่ได้ระบุรุ่นกล้องจริง เนื่องจากข้อมูลใน Google Sheets ยังไม่มีคอลัมน์ประเภทกล้อง</small></div>';
 load();
 </script>
 </body>
