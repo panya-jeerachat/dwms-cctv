@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCTV Dashboard | คณะวิศวกรรมศาสตร์ มหาวิทยาลัยมหาสารคาม</title>
+<meta name="description" content="ระบบรายงานจุดติดตั้งกล้องวงจรปิด (CCTV) คณะวิศวกรรมศาสตร์ มหาวิทยาลัยมหาสารคาม">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* =====================================================================
+   THEME : พื้นหลังขาวสะอาดตา + สีสัน Full color
+   ===================================================================== */
+:root{
+  --bg:#f5f7fb; --card:#fff; --ink:#18203d; --muted:#69718f; --line:#e6eaf3;
+  --blue:#2f6bff; --violet:#7b3fe4; --pink:#ff3d7f; --orange:#ff8a1f; --green:#12b76a;
+  --teal:#00b3c7; --red:#f04438; --amber:#f5a524; --indigo:#4f46e5;
+  --grad:linear-gradient(120deg,#2f6bff 0%,#7b3fe4 55%,#ff3d7f 100%);
+  --shadow:0 1px 3px rgba(24,32,61,.05),0 8px 26px rgba(24,32,61,.07);
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Prompt','Sarabun',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;min-height:100vh;display:flex;flex-direction:column;
+  background-image:radial-gradient(circle at 0 0,rgba(47,107,255,.06),transparent 38%),radial-gradient(circle at 100% 0,rgba(255,61,127,.05),transparent 34%)}
+button{font-family:inherit;cursor:pointer}
+.wrap{width:100%;padding:0 22px}
+main.wrap{flex:1}
+
+/* ---------- Header ---------- */
+.top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top::before{content:"";display:block;height:4px;background:var(--grad)}
+.top .wrap{display:flex;align-items:center;gap:16px;padding-top:11px;padding-bottom:11px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:48px;height:48px;border-radius:14px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:23px;box-shadow:0 6px 18px rgba(123,63,228,.35);position:relative;flex-shrink:0}
+.logo::after{content:"";position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:#ff3d3d;box-shadow:0 0 0 2px #fff;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.2}}
+.brand h1{font-size:19px;font-weight:600;line-height:1.25}
+.brand h1 b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.brand small{display:block;color:var(--muted);font-size:12.5px}
+.sp{flex:1}
+.clock{text-align:right;line-height:1.15}
+.clock .t{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.clock .d{font-size:12px;color:var(--muted)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:12px;font-size:13.5px;font-weight:500;text-decoration:none;transition:.18s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow);border-color:#d3dbec}
+.btn i{font-size:15px}
+.btn.home{background:var(--grad);color:#fff;border:0;box-shadow:0 6px 16px rgba(47,107,255,.3)}
+.btn.b1 i{color:var(--blue)} .btn.b2 i{color:var(--violet)} .btn.b3 i{color:var(--pink)} .btn.b4 i{color:var(--green)} .btn.b5 i{color:var(--orange)}
+.btn.on{background:#18203d;color:#fff;border-color:#18203d} .btn.on i{color:#fff}
+.btn.spin i{animation:spin 1s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Status strip ---------- */
+.strip{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 2px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--muted);text-decoration:none}
+.chip b{color:var(--ink);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.dot.warn{background:var(--amber)} .dot.err{background:var(--red)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(18,183,106,.45)}70%{box-shadow:0 0 0 8px rgba(18,183,106,0)}}
+.chip.flt{background:#eef3ff;border-color:#d6e2ff;color:var(--blue);cursor:pointer}
+.banner{display:none;margin-top:12px;padding:11px 14px;border-radius:12px;background:#fff7e6;border:1px solid #ffdf9e;color:#8a5a00;font-size:13px;gap:10px;align-items:center}
+.banner.show{display:flex}
+.banner.err{background:#fff0ef;border-color:#ffc9c4;color:#a3231a}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:14px 0}
+.kpi{position:relative;overflow:hidden;border-radius:var(--r);padding:17px 18px 15px;color:#fff;box-shadow:var(--shadow);cursor:pointer;transition:.2s;min-height:122px}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(24,32,61,.16)}
+.kpi::after{content:"";position:absolute;right:-34px;bottom:-44px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.14)}
+.kpi .ic{position:absolute;right:15px;top:14px;font-size:25px;opacity:.92}
+.kpi .lb{font-size:13px;opacity:.93}
+.kpi .val{font-size:34px;font-weight:700;line-height:1.15;margin-top:5px;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:15px;font-weight:500;opacity:.9;margin-left:4px}
+.kpi .sub{font-size:12px;opacity:.92;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .more{position:absolute;right:14px;bottom:12px;font-size:11px;opacity:.85;z-index:1}
+.g1{background:linear-gradient(135deg,#2f6bff,#5d8eff)} .g2{background:linear-gradient(135deg,#7b3fe4,#ae6bff)}
+.g3{background:linear-gradient(135deg,#ff8a1f,#ffb547)} .g4{background:linear-gradient(135deg,#ff3d7f,#ff7aa6)}
+.g5{background:linear-gradient(135deg,#0fa968,#38d39a)} .g6{background:linear-gradient(135deg,#00a3b8,#3fd8e8)}
+.g7{background:linear-gradient(135deg,#4f46e5,#818cf8)}
+
+/* ---------- Panels ---------- */
+.row{display:grid;gap:14px;margin-bottom:14px}
+.r1{grid-template-columns:1.55fr 1fr 1.25fr}
+.r3{grid-template-columns:1.4fr 1fr 1.1fr}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;min-width:0}
+.ph{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.ph .ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:14px;flex-shrink:0}
+.ph h3{font-size:15px;font-weight:600}
+.ph small{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.cb{position:relative;height:280px}
+
+/* ---------- Building tiles ---------- */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+.bt{position:relative;border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;background:#fff;cursor:pointer;transition:.18s;overflow:hidden}
+.bt::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--c)}
+.bt:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.bt.sel{outline:2px solid var(--c);outline-offset:-1px;background:color-mix(in srgb,var(--c) 5%,#fff)}
+.bt .hd{display:flex;align-items:center;gap:10px}
+.bt .av{width:40px;height:40px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex-shrink:0;box-shadow:0 5px 12px color-mix(in srgb,var(--c) 40%,transparent)}
+.bt .nm{font-weight:600;font-size:14.5px;line-height:1.2}
+.bt .nm small{display:block;white-space:nowrap;color:var(--muted);font-weight:400;font-size:11.5px}
+.bt .big{margin-left:auto;text-align:right;font-size:28px;font-weight:700;color:var(--c);line-height:1}
+.bt .big small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+.bt .bar{height:6px;background:#eef1f7;border-radius:9px;margin:11px 0 9px;overflow:hidden}
+.bt .bar span{display:block;height:100%;background:var(--c);border-radius:9px;width:0;transition:width 1.1s ease}
+.bt .tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#f1f4fa;color:#4a5375;display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
+.tag.dvr{background:#fff1e3;color:#c25e00} .tag.nvr{background:#efe8ff;color:#6a2fd6}
+.bt.none{opacity:.6;background:repeating-linear-gradient(135deg,#fff 0 10px,#fafbfd 10px 20px)}
+.bt.none .av{background:#b8bfd2;box-shadow:none}
+
+/* ---------- Building map (ผังจุดติดตั้ง) ---------- */
+.mapwrap{position:relative;height:clamp(560px,46vw,760px);border-radius:14px;overflow:hidden;
+  background:radial-gradient(circle at 20% 20%,#f3f7ff,transparent 45%),radial-gradient(circle at 85% 80%,#fff3f8,transparent 45%),linear-gradient(#fbfcff,#f4f7fc);border:1px solid var(--line)}
+.mapwrap::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(47,107,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(47,107,255,.05) 1px,transparent 1px);background-size:36px 36px}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:2}
+.mapwrap.intro .node{animation:nodeIn .7s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes nodeIn{from{opacity:0;transform:translate(-50%,-40%) scale(.6)}}
+.node .circ{position:relative;border-radius:50%;display:grid;place-items:center;transition:.25s;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 10%,#fff),color-mix(in srgb,var(--c) 32%,#cfe0ec));
+  box-shadow:0 0 0 5px #fff,0 0 0 7px color-mix(in srgb,var(--c) 45%,transparent),0 14px 30px color-mix(in srgb,var(--c) 25%,transparent)}
+.node .circ svg{width:78%;height:78%}
+.node:hover .circ{transform:scale(1.06);box-shadow:0 0 0 5px #fff,0 0 0 9px var(--c),0 18px 40px color-mix(in srgb,var(--c) 40%,transparent)}
+.node.sel .circ{box-shadow:0 0 0 5px #fff,0 0 0 10px var(--c),0 18px 40px color-mix(in srgb,var(--c) 45%,transparent)}
+.node .circ::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--c);opacity:0;animation:ring 3s ease-out infinite;animation-delay:var(--d)}
+@keyframes ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.25);opacity:0}}
+.node .badge{position:absolute;top:4%;right:4%;background:var(--c);color:#fff;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:600;display:flex;gap:4px;align-items:center;box-shadow:0 4px 10px rgba(0,0,0,.18);border:2px solid #fff}
+.node .lbl{margin-top:10px;text-align:center;line-height:1.1;white-space:nowrap}
+.node .lbl small{display:block;color:var(--muted);font-size:13px}
+.node .lbl b{display:block;font-size:30px;font-weight:700;color:var(--c)}
+.node .lbl b span{font-size:13px;color:var(--muted);font-weight:400;margin-left:3px}
+.node.none .circ{background:repeating-linear-gradient(135deg,#f3f4f7 0 12px,#e9ecf2 12px 24px);box-shadow:0 0 0 5px #fff,0 0 0 7px #c9cfdc}
+.node.none .circ::after{display:none}
+.node.none .lbl b{color:#8a93ad;font-size:17px}
+.mapinfo{position:absolute;left:2.2%;top:4%;z-index:3;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);width:min(330px,30%)}
+.mapinfo h4{font-size:13px;color:var(--muted);font-weight:500}
+.mapinfo .tot{font-size:46px;font-weight:700;line-height:1.05;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mapinfo .tot small{font-size:15px;-webkit-text-fill-color:var(--muted)}
+.mapinfo .rk{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.mapinfo .rk div{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:12.5px;cursor:pointer}
+.mapinfo .rk i{display:block;height:7px;border-radius:7px;background:#eef1f7;overflow:hidden}
+.mapinfo .rk i span{display:block;height:100%;border-radius:7px}
+.mapinfo .rk em{font-style:normal;width:62px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapcam{width:38px;height:38px;border-radius:50%;background:#ffd21f;display:grid;place-items:center;color:#18203d;font-size:18px;box-shadow:0 0 0 3px #18203d;flex-shrink:0}
+.contact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(90deg,#f6f2ff,#eef4ff);border:1px solid #e4dcfb}
+.contact .av{width:42px;height:42px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:20px;flex-shrink:0}
+.contact div{line-height:1.45;font-size:13px;color:var(--muted)} .contact div b{color:var(--ink);font-weight:600}
+.contact a.tel{color:#e11d48;font-weight:700;text-decoration:none;font-size:15px}
+.contact .btns{margin-left:auto}
+@media (max-width:900px){.mapwrap{height:auto;display:flex;flex-wrap:wrap;gap:22px 10px;justify-content:center;padding:18px 8px}
+  .node{position:relative;left:auto!important;top:auto!important;transform:none}.mapinfo{position:relative;left:auto;top:auto;width:100%}}
+
+/* ---------- Ticker ---------- */
+.ticker{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow)}
+.ticker .tl{background:var(--grad);color:#fff;padding:10px 14px;font-weight:500;white-space:nowrap;display:flex;gap:7px;align-items:center;font-size:13px}
+.ticker .tv{overflow:hidden;flex:1;white-space:nowrap}
+.ticker .tv span{display:inline-block;padding-left:100%;animation:tick 60s linear infinite;font-size:13.5px}
+.ticker:hover .tv span{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-100%)}}
+
+/* ---------- Data ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.search{flex:1;min-width:230px;position:relative}
+.search i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;padding:10px 12px 10px 38px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:14px;background:#fbfcff;outline:none}
+.search input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(47,107,255,.12);background:#fff}
+select.sel{padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:13.5px;background:#fff;outline:none;max-width:230px}
+select.sel:focus{border-color:var(--blue)}
+.seg{display:inline-flex;background:#eff2f9;border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:9px;font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.08);font-weight:500}
+.afs{display:flex;gap:6px;flex-wrap:wrap;margin:-3px 0 10px}
+.af{background:#eef3ff;color:var(--blue);border-radius:999px;padding:4px 11px;font-size:12px;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.af:hover{background:#dce7ff} .af.clr{background:#ffeceb;color:#d12c20}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:calc(100vh - 220px)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+thead th{position:sticky;top:0;z-index:2;background:#f2f5fc;color:#3a4366;font-weight:500;font-size:13px;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+thead th:hover{background:#e8edf9}
+thead th i{opacity:.35;margin-left:4px;font-size:11px} thead th.sd i{opacity:1;color:var(--blue)}
+tbody td{padding:10px 12px;border-bottom:1px solid #f0f2f8;font-family:'Sarabun','Prompt',sans-serif}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:nth-child(even){background:#fbfcfe}
+tbody tr:hover{background:#eef3ff}
+td.c{text-align:center} th.c{text-align:center}
+td.n{color:var(--muted);font-variant-numeric:tabular-nums}
+td.loc{min-width:280px}
+.bchip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:500;font-family:'Prompt';background:color-mix(in srgb,var(--c) 12%,#fff);color:color-mix(in srgb,var(--c) 80%,#000);white-space:nowrap}
+.bchip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.yes{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;font-size:13px}
+.yes.d{background:#fff1e3;color:#e07000} .yes.v{background:#efe8ff;color:#6a2fd6}
+.no{color:#c9cede}
+.zone{display:inline-flex;gap:5px;align-items:center;font-size:13px;white-space:nowrap}
+.pager{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.pager .pg{display:flex;gap:4px;align-items:center}
+.pager button{border:1px solid var(--line);background:#fff;border-radius:9px;min-width:34px;height:34px;padding:0 9px;font-size:13px;color:var(--ink)}
+.pager button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pager button:disabled{opacity:.4;cursor:default}
+
+/* camera cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
+.cam{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:.18s}
+.cam:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.cam .scr{height:108px;position:relative;display:grid;place-items:center;color:rgba(255,255,255,.85);font-size:32px;overflow:hidden;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 70%,#0d1330),#141a38)}
+.cam .scr::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 4px)}
+.cam .rec{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.4);color:#fff;font-size:10.5px;padding:2px 8px;border-radius:6px;display:flex;gap:5px;align-items:center;z-index:1}
+.cam .rec::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff3d3d;animation:blink 1.4s infinite}
+.cam .bn{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.92);color:var(--ink);font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:7px;z-index:1}
+.cam .ts{position:absolute;bottom:7px;left:9px;font-size:10.5px;color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums;z-index:1}
+.cam .rcd{position:absolute;bottom:7px;right:8px;display:flex;gap:4px;z-index:1}
+.cam .bd{padding:10px 12px}
+.cam .bd b{display:block;font-weight:500;font-size:13.5px;line-height:1.4;height:38px;overflow:hidden;font-family:'Sarabun','Prompt'}
+.cam .bd span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.empty{text-align:center;padding:50px 10px;color:var(--muted)}
+.empty i{font-size:40px;display:block;margin-bottom:8px;color:#c4cbe0}
+
+/* ---------- Modal ---------- */
+.mask{position:fixed;inset:0;background:rgba(16,22,46,.48);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
+.mask.show{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.modal{background:#fff;border-radius:20px;width:min(1040px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.28);animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:translateY(16px) scale(.97);opacity:0}}
+.mh{padding:18px 22px;background:var(--grad);color:#fff;display:flex;align-items:center;gap:14px}
+.mh .mi{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:22px;flex-shrink:0;font-weight:700}
+.mh h2{font-size:19px;font-weight:600;line-height:1.3}
+.mh p{font-size:12.5px;opacity:.92}
+.mh .x{margin-left:auto;background:rgba(255,255,255,.2);border:0;color:#fff;width:38px;height:38px;border-radius:11px;font-size:17px;flex-shrink:0}
+.mh .x:hover{background:rgba(255,255,255,.34)}
+.mb{padding:20px 22px;overflow:auto}
+.mf{padding:12px 22px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fbfcff}
+.mf .muted{color:var(--muted);font-size:12.5px;margin-right:auto}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fld{background:#f8faff;border:1px solid #edf1fa;border-radius:12px;padding:10px 13px;min-width:0}
+.fld .k{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.fld .v{font-size:15.5px;font-weight:500;margin-top:3px;word-break:break-word;font-family:'Sarabun','Prompt'}
+.fld .v small{font-size:12px;color:var(--muted);font-weight:400}
+.fld.wide{grid-column:1/-1}
+.fld.big .v{font-size:26px;font-weight:700;font-family:'Prompt'}
+.sec{font-weight:600;margin:18px 0 9px;display:flex;gap:7px;align-items:center;font-size:14.5px}
+.sec i{color:var(--violet)}
+.raw{width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;border-collapse:separate;border-spacing:0;font-size:13px}
+.raw td{padding:7px 12px;border-bottom:1px solid #f0f2f8;font-family:'Sarabun','Prompt'}
+.raw tr:last-child td{border-bottom:0}
+.raw td:first-child{color:var(--muted);width:42%;background:#fafbfe}
+.raw tr.hit td{background:#f0fff6} .raw tr.hit td:first-child{background:#e6f9ee;color:#0b8f52;font-weight:500}
+.mlist{display:flex;flex-direction:column;gap:6px}
+.mlist .it{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:11px;cursor:pointer;font-family:'Sarabun','Prompt'}
+.mlist .it:hover{background:#f3f6ff;border-color:#d8e1fb}
+.mlist .it .nn{width:26px;height:26px;border-radius:8px;background:#f1f4fa;color:var(--muted);display:grid;place-items:center;font-size:12px;flex-shrink:0;font-family:'Prompt'}
+.mlist .it .rt{margin-left:auto;display:flex;gap:5px;align-items:center;flex-shrink:0}
+.fgroup{margin-bottom:12px}
+.fgroup h4{font-size:13px;font-weight:600;color:#3a4366;margin-bottom:6px;display:flex;gap:6px;align-items:center}
+.fgroup h4 span{background:#eef1f8;border-radius:999px;padding:1px 8px;font-size:11.5px;color:var(--muted);font-weight:500}
+.mcols{display:grid;grid-template-columns:1fr 1.4fr;gap:18px}
+.tl{position:relative;padding-left:26px}
+.tl::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:3px;border-radius:3px;background:linear-gradient(#2f6bff,#ff3d7f)}
+.tl .st{position:relative;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;cursor:pointer;background:#fff}
+.tl .st:hover{background:#f6f8ff}
+.tl .st::before{content:"";position:absolute;left:-23px;top:16px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--violet)}
+.tl .st b{font-size:15px} .tl .st p{color:var(--muted);font-size:12.5px;margin-top:3px}
+
+/* ---------- Toast / loader / footer ---------- */
+.toast{position:fixed;right:20px;bottom:20px;z-index:90;background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(20,30,70,.24);padding:16px 18px;width:min(380px,calc(100% - 40px));border-left:5px solid var(--violet);transform:translateY(150%);transition:transform .5s cubic-bezier(.2,.9,.3,1.2)}
+.toast.show{transform:none}
+.toast h4{font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center}
+.toast p{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.6}
+.toast .x{position:absolute;top:8px;right:10px;border:0;background:none;color:var(--muted);font-size:16px}
+.loader{position:fixed;inset:0;background:#fff;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s}
+.loader.hide{opacity:0;pointer-events:none}
+.loader .ring{width:64px;height:64px;border-radius:50%;border:5px solid #eef1f9;border-top-color:var(--blue);border-right-color:var(--pink);animation:spin .9s linear infinite}
+.loader p{color:var(--muted)}
+.kbar{position:fixed;left:0;right:0;bottom:0;height:4px;z-index:120;background:transparent;display:none}
+.kbar span{display:block;height:100%;width:0;background:var(--grad)}
+body.kiosk .kbar{display:block}
+footer{background:#fff;border-top:1px solid var(--line);margin-top:6px}
+footer::before{content:"";display:block;height:3px;background:var(--grad)}
+footer .wrap{padding-top:14px;padding-bottom:14px;text-align:center;color:var(--muted);font-size:13px;line-height:1.75}
+footer b{color:var(--ink);font-weight:500}
+footer a{color:var(--blue);text-decoration:none}
+
+@media (max-width:1280px){.r1,.r3{grid-template-columns:1fr 1fr}.r1 .panel:first-child,.r3 .panel:first-child{grid-column:1/-1}}
+@media (max-width:760px){.ph small{display:none}.r1,.r3,.mcols{grid-template-columns:1fr}.wrap{padding:0 12px}.clock{display:none}.btn span{display:none}.brand h1{font-size:16px}.kpi .val{font-size:28px}}
+@media print{.top .btns,.toolbar,.pager,.ticker,.toast,.banner,.afs{display:none!important}.tw{max-height:none;overflow:visible}body{background:#fff}.kpi,.panel,.bt{box-shadow:none;break-inside:avoid}.top{position:static}}
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader"><div class="ring"></div><p>กำลังเชื่อมต่อข้อมูลจาก Google Sheets…</p></div>
+<div class="kbar"><span id="kbar"></span></div>
+
+<!-- ============================ HEADER ============================ -->
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo"><i class="bi bi-camera-video-fill"></i></div>
+      <div>
+        <h1>ระบบรายงานจุดติดตั้ง <b>กล้องวงจรปิด CCTV</b></h1>
+        <small>คณะวิศวกรรมศาสตร์ มหาวิทยาลัยมหาสารคาม</small>
+      </div>
+    </div>
+    <div class="sp"></div>
+    <div class="clock"><div class="t" id="clkT">--:--:--</div><div class="d" id="clkD">-</div></div>
+    <div class="btns">
+      <a class="btn home" id="btnHome" href="#"><i class="bi bi-house-door-fill"></i><span>หน้าหลัก</span></a>
+      <button class="btn b1" id="btnRefresh" title="โหลดข้อมูลล่าสุดจาก Google Sheets"><i class="bi bi-arrow-clockwise"></i><span>รีเฟรช</span></button>
+      <button class="btn b2" id="btnFull" title="แสดงผลเต็มจอ"><i class="bi bi-arrows-fullscreen"></i><span>เต็มจอ</span></button>
+      <button class="btn b3" id="btnKiosk" title="นำเสนออัตโนมัติทีละอาคาร (สำหรับจอแสดงผล)"><i class="bi bi-play-circle-fill"></i><span>โหมดนำเสนอ</span></button>
+      <button class="btn b4" id="btnCsv" title="ส่งออกข้อมูลที่กรองแล้วเป็น CSV (เปิดด้วย Excel ได้)"><i class="bi bi-file-earmark-spreadsheet-fill"></i><span>ส่งออก</span></button>
+      <button class="btn b5" id="btnPrint" title="พิมพ์รายงาน"><i class="bi bi-printer-fill"></i><span>พิมพ์</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="strip">
+    <span class="chip"><span class="dot" id="dot"></span><b id="live">กำลังเชื่อมต่อ</b></span>
+    <span class="chip"><i class="bi bi-clock-history"></i>อัปเดตล่าสุด <b id="upd">-</b></span>
+    <span class="chip"><i class="bi bi-arrow-repeat"></i>รีเฟรชอัตโนมัติใน <b id="cnt">-</b></span>
+    <a class="chip" id="srcLink" target="_blank" rel="noopener"><i class="bi bi-google"></i>แหล่งข้อมูล <b>Google Sheets</b></a>
+    <span class="chip flt" id="fltChip" style="display:none"><i class="bi bi-funnel-fill"></i><b id="fltTxt" style="color:inherit"></b> <i class="bi bi-x-circle-fill"></i></span>
+  </div>
+  <div class="banner" id="banner"><i class="bi bi-exclamation-triangle-fill"></i><div id="bannerTxt" style="flex:1"></div><button class="btn" onclick="load()"><i class="bi bi-arrow-clockwise"></i>ลองใหม่</button></div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="panel" style="margin-bottom:14px" id="mapSec">
+    <div class="ph"><span class="ib" style="background:var(--grad)"><i class="bi bi-diagram-3-fill"></i></span><h3>ผังจำนวนจุดติดตั้งระบบรักษาความปลอดภัยด้วยกล้องวงจรปิด CCTV</h3><small>ขนาดวงกลมตามจำนวนกล้อง · คลิกอาคารเพื่อดูรายละเอียด</small></div>
+    <div class="mapwrap" id="map"></div>
+    <div class="contact" id="contact">
+      <div class="av"><i class="bi bi-headset"></i></div>
+      <div>ติดต่อสอบถาม / แจ้งปัญหาระบบกล้องวงจรปิด<br><b id="cName"></b> · <span id="cPos"></span> · โทร <a class="tel" id="cTel"></a></div>
+      <div class="btns"><a class="btn b2" id="cForm" target="_blank" rel="noopener" style="display:none"><i class="bi bi-ui-checks"></i><span>แบบฟอร์มขอรับบริการโสตทัศนูปกรณ์</span></a>
+        <a class="btn b3" id="cMail"><i class="bi bi-envelope-fill"></i><span>อีเมล</span></a></div>
+    </div>
+  </section>
+
+  <section class="row r1">
+    <div class="panel"><div class="ph"><span class="ib" style="background:var(--blue)"><i class="bi bi-bar-chart-fill"></i></span><h3>จำนวนกล้องวงจรปิดแยกตามอาคาร</h3><small>คลิกแท่งเพื่อกรอง</small></div><div class="cb"><canvas id="cBld"></canvas></div></div>
+    <div class="panel"><div class="ph"><span class="ib" style="background:var(--pink)"><i class="bi bi-pie-chart-fill"></i></span><h3>สัดส่วนจุดติดตั้ง</h3><small>คลิกเพื่อกรอง</small></div><div class="cb"><canvas id="cShare"></canvas></div></div>
+    <div class="panel"><div class="ph"><span class="ib" style="background:var(--violet)"><i class="bi bi-graph-up-arrow"></i></span><h3>ความคืบหน้าการติดตั้งตามช่วงเวลา</h3><small>คลิกเพื่อกรอง</small></div><div class="cb"><canvas id="cTime"></canvas></div></div>
+  </section>
+
+  <section class="panel" style="margin-bottom:14px">
+    <div class="ph"><span class="ib" style="background:var(--teal)"><i class="bi bi-buildings-fill"></i></span><h3>ภาพรวมรายอาคาร</h3><small>คลิกการ์ดเพื่อดูจุดติดตั้งทั้งหมดของอาคาร</small></div>
+    <div class="bgrid" id="bgrid"></div>
+  </section>
+
+  <section class="row r3">
+    <div class="panel"><div class="ph"><span class="ib" style="background:var(--orange)"><i class="bi bi-layers-fill"></i></span><h3>การกระจายตัวตามชั้นของอาคาร</h3><small>วิเคราะห์จากข้อความตำแหน่ง</small></div><div class="cb"><canvas id="cFloor"></canvas></div></div>
+    <div class="panel"><div class="ph"><span class="ib" style="background:var(--green)"><i class="bi bi-geo-alt-fill"></i></span><h3>ลักษณะพื้นที่ติดตั้ง</h3><small>คลิกเพื่อกรอง</small></div><div class="cb"><canvas id="cZone"></canvas></div></div>
+    <div class="panel"><div class="ph"><span class="ib" style="background:var(--indigo)"><i class="bi bi-hdd-rack-fill"></i></span><h3>เครื่องบันทึกข้อมูล DVR / NVR</h3><small>แยกตามอาคาร</small></div><div class="cb"><canvas id="cRec"></canvas></div></div>
+  </section>
+
+  <div class="ticker"><div class="tl"><i class="bi bi-megaphone-fill"></i>ข้อมูลน่าสนใจ</div><div class="tv"><span id="tick">-</span></div></div>
+
+  <section class="panel" id="dataSec" style="margin-bottom:16px">
+    <div class="ph"><span class="ib" style="background:var(--grad)"><i class="bi bi-table"></i></span><h3>ทะเบียนจุดติดตั้งกล้องวงจรปิด</h3><small id="cntRows"></small></div>
+    <div class="toolbar">
+      <div class="search"><i class="bi bi-search"></i><input id="q" placeholder="ค้นหา… เช่น EN-112, ห้องสมุด, บันได, ชั้น 2, ลานจอด"></div>
+      <select class="sel" id="fBld"></select>
+      <select class="sel" id="fDate"></select>
+      <select class="sel" id="fFloor"></select>
+      <select class="sel" id="fZone"></select>
+      <select class="sel" id="fRec"></select>
+      <div class="seg"><button id="vT" class="on"><i class="bi bi-list-ul"></i>ตาราง</button><button id="vC"><i class="bi bi-grid-3x3-gap-fill"></i>การ์ดกล้อง</button></div>
+      <select class="sel" id="pgSize" title="จำนวนรายการต่อหน้า"><option value="25">25 / หน้า</option><option value="50" selected>50 / หน้า</option><option value="100">100 / หน้า</option><option value="0">ทั้งหมด</option></select>
+    </div>
+    <div class="afs" id="afs"></div>
+    <div id="view"></div>
+    <div class="pager" id="pager"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    © 2569 คณะวิศวกรรมศาสตร์ มหาวิทยาลัยมหาสารคาม<br>
+    พัฒนาโดย <b>นายปัญญา จีระฉัตร</b> | นักวิชาการโสตทัศนศึกษา | <a href="mailto:panya.j@msu.ac.th">panya.j@msu.ac.th</a>
+  </div>
+</footer>
+
+<div class="mask" id="mask"><div class="modal" role="dialog" aria-modal="true">
+  <div class="mh" id="mh"><div class="mi" id="mIcon"></div><div style="min-width:0"><h2 id="mTitle"></h2><p id="mSub"></p></div><button class="x" id="mClose" aria-label="ปิด"><i class="bi bi-x-lg"></i></button></div>
+  <div class="mb" id="mBody"></div>
+  <div class="mf" id="mFoot"></div>
+</div></div>
+
+<div class="toast" id="toast"><button class="x" onclick="this.parentNode.classList.remove('show')"><i class="bi bi-x"></i></button><h4 id="toastH"></h4><p id="toastP"></p></div>
+
+<script>
+/* =====================================================================
+   CONFIG — ปรับค่าได้ที่นี่
+   ===================================================================== */
+const CONFIG = {
+  SHEET_ID   : '152NmtfevI_s0qznsSjOk6SESi1FABYxW0otcaUFmzF4',
+  GID        : '0',
+  REFRESH_MIN: 5,                              // ดึงข้อมูลใหม่อัตโนมัติทุกกี่นาที
+  HOME_URL   : 'https://eng.msu.ac.th/dwms/',
+  KIOSK_SEC  : 10,                             // โหมดนำเสนอ: แสดงแต่ละอาคารกี่วินาที
+  PARKING    : 'ลานจอดรถจักรยานยนต์',          // ชื่อที่ใช้แสดงผลของลานจอด
+  BUILDING_NOTE : { EN8:'อาคารกำลังก่อสร้าง' },  // หมายเหตุอาคารที่ยังไม่มีจุดติดตั้ง
+  // ตำแหน่งวงกลมบนผัง (x,y เป็น % ของพื้นที่) — อาคารที่ไม่ได้กำหนดจะจัดวางอัตโนมัติ
+  MAP_POS : { EN1:[84,60], EN2:[87,19], 'ลานจอดรถจักรยานยนต์':[70,17], EN3:[40,30], EN4:[56,40],
+              EN5:[65,72], EN6:[49,78], EN7:[33,74], EN8:[14,72] },
+  CONTACT : { name:'นายปัญญา จีระฉัตร', position:'นักวิชาการโสตทัศนศึกษา', tel:'087-235-9848',
+              email:'panya.j@msu.ac.th', form:'' }   // form: ใส่ลิงก์แบบฟอร์มขอรับบริการ (ถ้ามี)
+};
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('th-TH');
+const pct=(a,b)=>b?(a/b*100):0;
+const thDate=(d,o={day:'numeric',month:'short',year:'numeric'})=>d?d.toLocaleDateString('th-TH',o):'ไม่ระบุวันที่';
+const BCOL=['#2f6bff','#ff3d7f','#12b76a','#ff8a1f','#7b3fe4','#00b3c7','#f5a524','#e11d74','#4f46e5','#14b8a6','#ef4444','#84cc16'];
+const ZONES={
+  'ภายนอกอาคาร'      :{c:'#12b76a',i:'bi-tree-fill'},
+  'ทางเดิน / ทางเข้า-ออก':{c:'#2f6bff',i:'bi-signpost-split-fill'},
+  'บันได'            :{c:'#ff8a1f',i:'bi-ladder'},
+  'ภายในห้อง'        :{c:'#7b3fe4',i:'bi-door-open-fill'},
+  'ภายในอาคาร'       :{c:'#00b3c7',i:'bi-building-fill'},
+  'ลานจอดรถ'         :{c:'#ff3d7f',i:'bi-p-circle-fill'}
+};
+$('#btnHome').href=CONFIG.HOME_URL;
+$('#srcLink').href=`https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/edit#gid=${CONFIG.GID}`;
+function tickClock(){const d=new Date();$('#clkT').textContent=d.toLocaleTimeString('th-TH',{hour12:false});$('#clkD').textContent=d.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+setInterval(tickClock,1000);tickClock();
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const S={headers:[],col:{},recs:[],blds:[],dates:[],f:{bld:'',date:'',floor:'',zone:'',rec:''},q:'',sort:{k:'',dir:1},page:1,view:'table',list:[],charts:{},bmap:{}};
+
+/* =====================================================================
+   LOAD DATA — Google Visualization API (JSONP: ไม่ติดปัญหา CORS)
+   ===================================================================== */
+function fetchSheet(){
+  return new Promise((ok,fail)=>{
+    const cb='__gv'+Date.now(), s=document.createElement('script');
+    const t=setTimeout(()=>{done();fail(new Error('หมดเวลาการเชื่อมต่อ'))},20000);
+    function done(){clearTimeout(t);delete window[cb];s.remove();}
+    window[cb]=r=>{done();(r&&r.status!=='error'&&r.table)?ok(r):fail(new Error((r&&r.errors&&r.errors[0]&&(r.errors[0].detailed_message||r.errors[0].message))||'อ่านข้อมูลไม่สำเร็จ'))};
+    s.onerror=()=>{done();fail(new Error('เชื่อมต่อเครือข่ายไม่สำเร็จ'))};
+    s.src=`https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}/gviz/tq?gid=${CONFIG.GID}&headers=1&tqx=responseHandler:${cb}&_=${Date.now()}`;
+    document.head.appendChild(s);
+  });
+}
+function cellDate(c){
+  if(!c||c.v==null||c.v==='')return null;
+  if(typeof c.v==='string'&&/^Date\(/.test(c.v)){const p=c.v.match(/-?\d+/g).map(Number);return new Date(p[0],p[1],p[2]);}
+  const m=String(c.f||c.v).match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+  if(m){let y=+m[3];if(y<100)y+=2000;if(y>2400)y-=543;return new Date(y,+m[2]-1,+m[1]);}
+  return null;
+}
+const cellTxt=c=>!c?'':(c.f!=null&&c.f!==''?String(c.f):(c.v==null?'':String(c.v)));
+const cellNum=c=>{if(!c||c.v==null||c.v==='')return 0;const n=parseFloat(String(c.v).replace(/,/g,''));return isNaN(n)?0:n;};
+
+/* ---------- Normalize / analyze ---------- */
+function normBld(s){
+  s=String(s||'').replace(/^CCTV\s*/i,'').trim();
+  if(!s)return '';
+  if(/ลานจอด|จักรยาน|มอเตอร์/.test(s))return CONFIG.PARKING;
+  const m=s.match(/^EN\s*-?\s*(\d+)$/i); if(m)return 'EN'+m[1];
+  return s;
+}
+function bldOrder(a,b){const x=a.match(/^EN(\d+)$/),y=b.match(/^EN(\d+)$/);if(x&&y)return x[1]-y[1];if(x)return -1;if(y)return 1;return a.localeCompare(b,'th');}
+function normTxt(s){return String(s||'').replace(/ชั้้น/g,'ชั้น').replace(/ชั่น/g,'ชั้น').replace(/จักรยายาน/g,'จักรยาน').replace(/\s+/g,' ').trim();}
+function floorOf(t){
+  let m=t.match(/ชั้น\s*(?:ที่)?\s*(\d+)/); if(m)return{f:+m[1],src:'ระบุในตำแหน่ง'};
+  m=t.match(/EN\s*\d?\s*-\s*(\d)\d{2}\b/i); if(m)return{f:+m[1],src:'อนุมานจากเลขห้อง'};
+  return{f:null,src:''};
+}
+function zoneOf(t,b){
+  if(b===CONFIG.PARKING||/ลานจอด/.test(t))return 'ลานจอดรถ';
+  if(/ภายนอก|นอกอาคาร|นอกตัวอาคาร/.test(t))return 'ภายนอกอาคาร';
+  if(/บันได/.test(t))return 'บันได';
+  if(/ภายในห้อง|ห้องสมุด|ห้องปฏิบัติการ|ห้องสโตร์|โต๊ะเจ้าหน้าที่|ภายในห้อง/.test(t))return 'ภายในห้อง';
+  if(/ทางเดิน|ประตู|ทางเข้า|ทางออก|โถง|ทางเชื่อม/.test(t))return 'ทางเดิน / ทางเข้า-ออก';
+  if(/ภายใน/.test(t))return 'ภายในอาคาร';
+  if(/มุม/.test(t))return 'ภายนอกอาคาร';
+  return 'ภายในอาคาร';
+}
+
+function parse(resp){
+  const cols=resp.table.cols||[], rows=(resp.table.rows||[]).map(r=>r.c||[]);
+  let H=cols.map(c=>(c.label||'').trim());
+  if(H.every(h=>!h)&&rows.length){H=rows.shift().map(c=>cellTxt(c).trim());}
+  H=H.map((h,i)=>h||('คอลัมน์ '+String.fromCharCode(65+i)));
+  const fi=re=>H.findIndex(h=>re.test(h));
+  const col={
+    date : fi(/วันที่|date/i),
+    bld  : H.findIndex(h=>/อาคาร|building/i.test(h)&&!/^CCTV/i.test(h)),
+    loc  : fi(/ตำแหน่ง|จุดที่ติดตั้ง|จุดติดตั้ง|location/i),
+    total: fi(/รวม.*กล้อง|จำนวน.*กล้อง|total/i),
+    dvr  : fi(/DVR/i),
+    nvr  : fi(/NVR/i),
+    flags: H.map((h,i)=>/^CCTV\s*\S/i.test(h)&&!/รวม/.test(h)?i:-1).filter(i=>i>=0)
+  };
+  const flagB=col.flags.map(i=>normBld(H[i]));
+  const recs=[];
+  rows.forEach((c,ri)=>{
+    const raw=H.map((_,i)=>cellTxt(c[i]));
+    if(raw.every(v=>!String(v).trim()))return;
+    let b=col.bld>=0?normBld(raw[col.bld]):'';
+    if(!b){const k=col.flags.findIndex(i=>cellNum(c[i])>0);if(k>=0)b=flagB[k];}
+    const loc=normTxt(col.loc>=0?raw[col.loc]:'');
+    if(!b&&!loc)return;
+    const d=col.date>=0?cellDate(c[col.date]):null;
+    const fl=floorOf(loc);
+    recs.push({id:recs.length,row:ri+2,raw,date:d,dkey:d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'',b:b||'ไม่ระบุอาคาร',loc:loc||'-',
+      n:col.total>=0?(cellNum(c[col.total])||0):1,dvr:col.dvr>=0?cellNum(c[col.dvr]):0,nvr:col.nvr>=0?cellNum(c[col.nvr]):0,
+      floor:fl.f,fsrc:fl.src,zone:zoneOf(loc,b),flagHit:col.flags.filter(i=>cellNum(c[i])>0)});
+  });
+  const blds=[...new Set([...flagB,...recs.map(r=>r.b)])].filter(Boolean).sort(bldOrder);
+  const dates=[...new Set(recs.map(r=>r.dkey).filter(Boolean))].sort();
+  return {H,col,recs,blds,dates};
+}
+
+let first=true,countdown=CONFIG.REFRESH_MIN*60;
+async function load(){
+  $('#btnRefresh').classList.add('spin');
+  try{
+    const resp=await fetchSheet();
+    const P=parse(resp); if(!P.recs.length)throw new Error('ไม่พบข้อมูลในชีต');
+    apply(P);
+    try{localStorage.setItem('cctv_cache',JSON.stringify({t:Date.now(),resp}))}catch(e){}
+    setLive('ok','เชื่อมต่อ Google Sheets แบบเรียลไทม์');$('#banner').className='banner';
+    $('#upd').textContent=new Date().toLocaleTimeString('th-TH',{hour12:false})+' น.';
+  }catch(e){
+    console.warn(e);
+    let cache=null;try{cache=JSON.parse(localStorage.getItem('cctv_cache'))}catch(_){}
+    if(!S.recs.length&&cache){apply(parse(cache.resp));$('#upd').textContent=new Date(cache.t).toLocaleString('th-TH',{hour12:false});}
+    if(S.recs.length){setLive('warn','แสดงข้อมูลชุดล่าสุดที่บันทึกไว้');showBanner('ไม่สามารถดึงข้อมูลล่าสุดได้ ('+esc(e.message)+') — กำลังแสดงข้อมูลชุดล่าสุด ระบบจะลองใหม่อัตโนมัติ',false);}
+    else{setLive('err','เชื่อมต่อไม่สำเร็จ');showBanner('<b>ไม่สามารถดึงข้อมูลจาก Google Sheets ได้</b> ('+esc(e.message)+') กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต และการแชร์ชีตแบบ “ทุกคนที่มีลิงก์ → ผู้มีสิทธิ์อ่าน”',true);renderEmpty();}
+  }
+  countdown=CONFIG.REFRESH_MIN*60;
+  $('#btnRefresh').classList.remove('spin');
+  if(first){first=false;$('#loader').classList.add('hide');if(S.recs.length)setTimeout(welcome,800);}
+}
+function setLive(k,t){$('#dot').className='dot'+(k==='ok'?'':' '+k);$('#live').textContent=t;}
+function showBanner(h,err){$('#bannerTxt').innerHTML=h;$('#banner').className='banner show'+(err?' err':'');}
+function renderEmpty(){$('#view').innerHTML='<div class="empty"><i class="bi bi-cloud-slash"></i>ยังไม่มีข้อมูลสำหรับแสดงผล</div>';}
+
+function apply(P){
+  const sig=P.blds.join()+P.dates.join();
+  Object.assign(S,{headers:P.H,col:P.col,recs:P.recs,blds:P.blds,dates:P.dates});
+  S.bmap={};P.blds.forEach((b,i)=>S.bmap[b]=BCOL[i%BCOL.length]);
+  if(S.sig!==sig){S.sig=sig;buildSelects();}
+  render();
+}
+const bc=b=>S.bmap[b]||'#98a2b3';
+const phaseNo=k=>S.dates.indexOf(k)+1;
+const sum=(a,k)=>a.reduce((s,r)=>s+(k?r[k]:1),0);
+const floorLbl=f=>f==null?'ไม่ระบุชั้น':'ชั้น '+f;
+
+/* =====================================================================
+   FILTERING
+   ===================================================================== */
+function filtered(){
+  const q=S.q.trim().toLowerCase().split(/\s+/).filter(Boolean), F=S.f;
+  return S.recs.filter(r=>{
+    if(F.bld&&r.b!==F.bld)return false;
+    if(F.date&&r.dkey!==F.date)return false;
+    if(F.floor&&floorLbl(r.floor)!==F.floor)return false;
+    if(F.zone&&r.zone!==F.zone)return false;
+    if(F.rec==='dvr'&&!r.dvr)return false; if(F.rec==='nvr'&&!r.nvr)return false;
+    if(F.rec==='any'&&!(r.dvr||r.nvr))return false; if(F.rec==='none'&&(r.dvr||r.nvr))return false;
+    if(q.length){const t=[r.b,r.loc,floorLbl(r.floor),r.zone,thDate(r.date),r.dvr?'dvr':'',r.nvr?'nvr':'',...r.raw].join(' ').toLowerCase();if(!q.every(w=>t.includes(w)))return false;}
+    return true;
+  });
+}
+function setF(k,v){S.f[k]=S.f[k]===v?'':v;S.page=1;syncSelects();render();}
+function clearF(){S.f={bld:'',date:'',floor:'',zone:'',rec:''};S.q='';$('#q').value='';S.page=1;syncSelects();render();}
+function buildSelects(){
+  const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
+  $('#fBld').innerHTML=opt('','อาคาร: ทั้งหมด')+S.blds.map(b=>opt(b,b)).join('');
+  $('#fDate').innerHTML=opt('','วันที่ติดตั้ง: ทั้งหมด')+S.dates.map((k,i)=>opt(k,`ระยะที่ ${i+1} · ${thDate(new Date(k+'T00:00'))}`)).join('');
+  const fl=[...new Set(S.recs.map(r=>floorLbl(r.floor)))].sort((a,b)=>(parseInt(a.replace(/\D/g,''))||99)-(parseInt(b.replace(/\D/g,''))||99));
+  $('#fFloor').innerHTML=opt('','ชั้น: ทั้งหมด')+fl.map(f=>opt(f,f)).join('');
+  $('#fZone').innerHTML=opt('','ลักษณะพื้นที่: ทั้งหมด')+Object.keys(ZONES).filter(z=>S.recs.some(r=>r.zone===z)).map(z=>opt(z,z)).join('');
+  $('#fRec').innerHTML=opt('','เครื่องบันทึก: ทั้งหมด')+opt('any','มีเครื่องบันทึก (DVR/NVR)')+opt('dvr','DVR')+opt('nvr','NVR')+opt('none','ไม่มีเครื่องบันทึก');
+  syncSelects();
+}
+function syncSelects(){$('#fBld').value=S.f.bld;$('#fDate').value=S.f.date;$('#fFloor').value=S.f.floor;$('#fZone').value=S.f.zone;$('#fRec').value=S.f.rec;}
+[['#fBld','bld'],['#fDate','date'],['#fFloor','floor'],['#fZone','zone'],['#fRec','rec']].forEach(([s,k])=>$(s).onchange=e=>{S.f[k]=e.target.value;S.page=1;render();});
+let qT;$('#q').oninput=e=>{clearTimeout(qT);qT=setTimeout(()=>{S.q=e.target.value;S.page=1;render();},200)};
+$('#pgSize').onchange=()=>{S.page=1;renderData();};
+$('#vT').onclick=()=>{S.view='table';$('#vT').classList.add('on');$('#vC').classList.remove('on');renderData();};
+$('#vC').onclick=()=>{S.view='card';$('#vC').classList.add('on');$('#vT').classList.remove('on');renderData();};
+$('#fltChip').onclick=clearF;
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+function render(){
+  S.list=filtered();
+  renderKPI();renderMap();renderCharts();renderBuildings();renderTicker();renderAF();renderData();
+}
+function countUp(el,to){const t0=performance.now(),d=1000;(function f(t){const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.firstChild.nodeValue=fmt(Math.round(to*e));if(p<1)requestAnimationFrame(f)})(t0);}
+
+/* ---------- KPI ---------- */
+function renderKPI(){
+  const L=S.list, all=S.recs, cams=sum(L,'n'), allCams=sum(all,'n');
+  const bUsed=new Set(L.map(r=>r.b)).size, dvr=sum(L,'dvr'), nvr=sum(L,'nvr');
+  const out=L.filter(r=>r.zone==='ภายนอกอาคาร'||r.zone==='ลานจอดรถ').length;
+  const lastK=[...new Set(L.map(r=>r.dkey).filter(Boolean))].sort().pop();
+  const lastN=lastK?sum(L.filter(r=>r.dkey===lastK),'n'):0;
+  const top=Object.entries(L.reduce((m,r)=>(m[r.b]=(m[r.b]||0)+r.n,m),{})).sort((a,b)=>b[1]-a[1])[0];
+  const K=[
+    {k:'all',g:'g1',ic:'bi-camera-video-fill',lb:'กล้องวงจรปิดทั้งหมด',v:cams,u:'ตัว',sub:L.length===all.length?`${fmt(L.length)} จุดติดตั้ง`:`จากทั้งหมด ${fmt(allCams)} ตัว (${pct(cams,allCams).toFixed(1)}%)`},
+    {k:'bld',g:'g6',ic:'bi-buildings-fill',lb:'อาคาร / พื้นที่ที่ติดตั้ง',v:bUsed,u:'แห่ง',sub:top?`มากที่สุด: ${top[0]} (${fmt(top[1])} ตัว)`:'-'},
+    {k:'dvr',g:'g3',ic:'bi-hdd-fill',lb:'เครื่องบันทึก DVR',v:dvr,u:'เครื่อง',sub:'Digital Video Recorder'},
+    {k:'nvr',g:'g2',ic:'bi-hdd-network-fill',lb:'เครื่องบันทึก NVR',v:nvr,u:'เครื่อง',sub:'Network Video Recorder'},
+    {k:'out',g:'g5',ic:'bi-tree-fill',lb:'ภายนอกอาคาร / ลานจอด',v:out,u:'จุด',sub:`ภายในอาคาร ${fmt(L.length-out)} จุด`},
+    {k:'phase',g:'g4',ic:'bi-calendar2-check-fill',lb:'ติดตั้งล่าสุด',v:lastN,u:'ตัว',sub:lastK?`${thDate(new Date(lastK+'T00:00'))} · ระยะที่ ${phaseNo(lastK)}/${S.dates.length}`:'-'}
+  ];
+  $('#kpis').innerHTML=K.map(c=>`<div class="kpi ${c.g}" data-k="${c.k}"><i class="bi ${c.ic} ic"></i><div class="lb">${c.lb}</div><div class="val" data-v="${c.v}">0<small>${c.u}</small></div><div class="sub">${esc(c.sub)}</div><span class="more">ดูรายละเอียด <i class="bi bi-chevron-right"></i></span></div>`).join('');
+  $$('.kpi .val').forEach(el=>countUp(el,+el.dataset.v));
+  $$('.kpi').forEach(el=>el.onclick=()=>kpiPopup(el.dataset.k));
+}
+
+/* ---------- Charts ---------- */
+Chart.defaults.font.family="'Prompt','Sarabun',sans-serif";Chart.defaults.color='#5b6487';
+Chart.defaults.plugins.legend.labels.usePointStyle=true;Chart.defaults.plugins.legend.labels.boxWidth=8;
+Object.assign(Chart.defaults.plugins.tooltip,{backgroundColor:'#18203d',padding:10,cornerRadius:10,titleFont:{weight:'600'}});
+const grid={grid:{color:'#eef1f7'},border:{display:false},ticks:{precision:0}};
+function mk(id,cfg){const el=document.getElementById(id);if(!el)return;if(S.charts[id]){S.charts[id].destroy();}S.charts[id]=new Chart(el,cfg);}
+const valLabels={id:'vl',afterDatasetsDraw(ch,_,o){if(!o||!o.on)return;const{ctx}=ch;ctx.save();ctx.font="600 12px Prompt";ctx.fillStyle='#18203d';ctx.textAlign='center';
+  const last=ch.data.datasets.length-1;ch.getDatasetMeta(last).data.forEach((b,i)=>{const t=ch.data.datasets.reduce((s,d,j)=>s+(ch.isDatasetVisible(j)&&d.type!=='line'?(+d.data[i]||0):0),0);if(t)ctx.fillText(fmt(t),b.x,b.y-6);});ctx.restore();}};
+function centerTxt(a,b){return{id:'ct',afterDraw(ch){const{ctx,chartArea:c}=ch;if(!c)return;const x=(c.left+c.right)/2,y=(c.top+c.bottom)/2;ctx.save();ctx.textAlign='center';ctx.fillStyle='#18203d';ctx.font="700 26px Prompt";ctx.fillText(a,x,y+5);ctx.fillStyle='#69718f';ctx.font="400 12px Prompt";ctx.fillText(b,x,y+24);ctx.restore();}}}
+
+function renderCharts(){
+  const L=S.list, B=S.blds.filter(b=>L.some(r=>r.b===b)||!S.f.bld);
+  // 1) by building, stacked by phase
+  const byB=b=>L.filter(r=>r.b===b);
+  const ds1=S.dates.length>1?S.dates.map((k,i)=>({label:`ระยะที่ ${i+1} (${thDate(new Date(k+'T00:00'))})`,data:B.map(b=>sum(byB(b).filter(r=>r.dkey===k),'n')),backgroundColor:B.map(bc),borderRadius:6,maxBarThickness:46}))
+    :[{label:'จำนวนกล้อง',data:B.map(b=>sum(byB(b),'n')),backgroundColor:B.map(bc),borderRadius:8,maxBarThickness:46}];
+  mk('cBld',{type:'bar',data:{labels:B,datasets:ds1},plugins:[valLabels],options:{maintainAspectRatio:false,layout:{padding:{top:18}},
+    scales:{x:{stacked:true,grid:{display:false},ticks:{callback(v){const s=this.getLabelForValue(v);return s.length>12?s.slice(0,11)+'…':s}}},y:{stacked:true,...grid}},
+    plugins:{vl:{on:true},legend:{display:false},tooltip:{mode:'index',intersect:false,filter:i=>i.raw>0,callbacks:{footer:it=>'รวม '+fmt(sum(byB(B[it[0].dataIndex]),'n'))+' ตัว'}}},
+    onClick:(e,el)=>{if(el.length)setF('bld',B[el[0].index])}}});
+  // 2) share doughnut
+  const sh=B.map(b=>sum(byB(b),'n')),tot=sh.reduce((a,b)=>a+b,0);
+  mk('cShare',{type:'doughnut',data:{labels:B,datasets:[{data:sh,backgroundColor:B.map(bc),borderColor:'#fff',borderWidth:3,hoverOffset:10}]},plugins:[centerTxt(fmt(tot),'กล้องทั้งหมด (ตัว)')],
+    options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right'},tooltip:{callbacks:{label:c=>` ${c.label}: ${fmt(c.raw)} ตัว (${pct(c.raw,tot).toFixed(1)}%)`}}},onClick:(e,el)=>{if(el.length)setF('bld',B[el[0].index])}}});
+  // 3) timeline: bars per phase (stacked by building) + cumulative line
+  const D=S.dates.filter(k=>L.some(r=>r.dkey===k)); let cum=0;
+  const cumData=D.map(k=>cum+=sum(L.filter(r=>r.dkey===k),'n'));
+  mk('cTime',{type:'bar',data:{labels:D.map((k,i)=>[`ระยะที่ ${phaseNo(k)}`,thDate(new Date(k+'T00:00'))]),
+    datasets:[{type:'line',label:'ยอดสะสม',data:cumData,borderColor:'#7b3fe4',backgroundColor:'rgba(123,63,228,.12)',fill:true,tension:.35,pointRadius:6,pointBackgroundColor:'#fff',pointBorderWidth:3,stack:'cum',order:0},
+      ...B.map(b=>({label:b,data:D.map(k=>sum(L.filter(r=>r.dkey===k&&r.b===b),'n')),backgroundColor:bc(b),borderRadius:4,maxBarThickness:54,stack:'s',order:1}))]},
+    options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,...grid,beginAtZero:true}},
+      plugins:{legend:{display:false},tooltip:{filter:i=>i.raw>0}},onClick:(e,el)=>{if(el.length)setF('date',D[el[0].index])}}});
+  // 4) floors stacked by building
+  const FL=[...new Set(L.map(r=>floorLbl(r.floor)))].sort((a,b)=>(parseInt(a.replace(/\D/g,''))||99)-(parseInt(b.replace(/\D/g,''))||99));
+  mk('cFloor',{type:'bar',data:{labels:FL,datasets:B.filter(b=>byB(b).length).map(b=>({label:b,data:FL.map(f=>sum(L.filter(r=>r.b===b&&floorLbl(r.floor)===f),'n')),backgroundColor:bc(b),borderRadius:4,maxBarThickness:28}))},
+    options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{stacked:true,...grid},y:{stacked:true,grid:{display:false}}},plugins:{legend:{position:'bottom'},tooltip:{filter:i=>i.raw>0}},
+      onClick:(e,el)=>{if(el.length)setF('floor',FL[el[0].index])}}});
+  // 5) zones
+  const Z=Object.keys(ZONES).filter(z=>L.some(r=>r.zone===z)),zv=Z.map(z=>sum(L.filter(r=>r.zone===z),'n'));
+  mk('cZone',{type:'doughnut',data:{labels:Z,datasets:[{data:zv,backgroundColor:Z.map(z=>ZONES[z].c),borderColor:'#fff',borderWidth:3,hoverOffset:10}]},plugins:[centerTxt(fmt(L.length),'จุดติดตั้ง')],
+    options:{maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right'},tooltip:{callbacks:{label:c=>` ${c.label}: ${fmt(c.raw)} จุด (${pct(c.raw,L.length).toFixed(1)}%)`}}},onClick:(e,el)=>{if(el.length)setF('zone',Z[el[0].index])}}});
+  // 6) DVR/NVR
+  const RB=B.filter(b=>byB(b).some(r=>r.dvr||r.nvr));
+  mk('cRec',{type:'bar',data:{labels:RB,datasets:[{label:'DVR',data:RB.map(b=>sum(byB(b),'dvr')),backgroundColor:'#ff8a1f',borderRadius:6,maxBarThickness:34},{label:'NVR',data:RB.map(b=>sum(byB(b),'nvr')),backgroundColor:'#7b3fe4',borderRadius:6,maxBarThickness:34}]},
+    plugins:[valLabels],options:{maintainAspectRatio:false,layout:{padding:{top:16}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,...grid}},plugins:{vl:{on:true},legend:{position:'bottom'}},
+      onClick:(e,el)=>{if(el.length){const d=el[0].datasetIndex;S.f.rec=d?'nvr':'dvr';S.f.bld=RB[el[0].index];S.page=1;syncSelects();render();}}}});
+}
+
+/* ---------- Building tiles ---------- */
+function renderBuildings(){
+  const all=sum(S.recs,'n'),max=Math.max(1,...S.blds.map(b=>sum(S.recs.filter(r=>r.b===b),'n')));
+  $('#bgrid').innerHTML=S.blds.map(b=>{
+    const R=S.recs.filter(r=>r.b===b),n=sum(R,'n'),dv=sum(R,'dvr'),nv=sum(R,'nvr');
+    const fl=[...new Set(R.map(r=>r.floor).filter(f=>f!=null))].sort((a,b)=>a-b);
+    const ph=[...new Set(R.map(r=>r.dkey).filter(Boolean))].sort();
+    const short=b===CONFIG.PARKING?'<i class="bi bi-p-circle-fill" style="font-size:20px"></i>':esc(b.replace(/^EN/,'EN'));
+    return `<div class="bt ${n?'':'none'} ${S.f.bld===b?'sel':''}" style="--c:${bc(b)}" data-b="${esc(b)}">
+      <div class="hd"><div class="av">${short}</div><div class="nm">${b===CONFIG.PARKING?'ลานจอดรถ':'อาคาร '+esc(b)}<small>${n?`${pct(n,all).toFixed(1)}% ของทั้งหมด`:esc(CONFIG.BUILDING_NOTE[b]||'ยังไม่มีจุดติดตั้ง')}</small></div>
+      <div class="big">${fmt(n)}<small>ตัว</small></div></div>
+      <div class="bar"><span data-w="${n/max*100}"></span></div>
+      <div class="tags">${dv?`<span class="tag dvr"><i class="bi bi-hdd-fill"></i>DVR ${dv}</span>`:''}${nv?`<span class="tag nvr"><i class="bi bi-hdd-network-fill"></i>NVR ${nv}</span>`:''}
+        ${fl.length?`<span class="tag"><i class="bi bi-layers"></i>ชั้น ${fl.length>1?fl[0]+'–'+fl[fl.length-1]:fl[0]}</span>`:''}
+        ${ph.length?`<span class="tag"><i class="bi bi-calendar-event"></i>${ph.map(k=>thDate(new Date(k+'T00:00'),{day:'numeric',month:'short',year:'2-digit'})).join(', ')}</span>`:''}</div></div>`;
+  }).join('');
+  requestAnimationFrame(()=>$$('.bt .bar span').forEach(s=>s.style.width=s.dataset.w+'%'));
+  $$('.bt').forEach(el=>el.onclick=()=>bldPopup(el.dataset.b));
+}
+
+/* ---------- Building map ---------- */
+function bSvg(label,c,kind){
+  if(kind==='park') return `<svg viewBox="0 0 200 140"><rect x="18" y="118" width="164" height="4" rx="2" fill="#2a3150"/>
+    <path d="M14 46 L186 38 L186 50 L14 58Z" fill="#3b4566"/><rect x="40" y="34" width="120" height="14" rx="3" fill="#fff" stroke="#3b4566" stroke-width="2"/>
+    <text x="100" y="45" text-anchor="middle" font-family="Prompt" font-size="9" font-weight="700" fill="#18203d">MOTORCYCLE PARKING</text>
+    <circle cx="170" cy="41" r="5" fill="#fff" stroke="#3b4566" stroke-width="2"/><path d="M168 41h4M170 39v4" stroke="${c}" stroke-width="1.6"/>
+    <rect x="22" y="56" width="5" height="62" fill="#566086"/><rect x="173" y="50" width="5" height="68" fill="#566086"/>
+    ${[['#ef4444',40],['#2f6bff',72],['#f5a524',104],['#ff3d7f',136]].map(([k,x])=>`<g transform="translate(${x},86)"><circle cx="0" cy="26" r="7" fill="#18203d"/><circle cx="24" cy="26" r="7" fill="#18203d"/><circle cx="0" cy="26" r="3" fill="#cfd6e6"/><circle cx="24" cy="26" r="3" fill="#cfd6e6"/>
+      <path d="M0 26 L8 12 L20 12 L24 26" fill="none" stroke="#18203d" stroke-width="3"/><path d="M4 14 Q12 2 22 8 L20 16 L6 18Z" fill="${k}"/><path d="M20 8 l6 -6" stroke="#18203d" stroke-width="3" stroke-linecap="round"/></g>`).join('')}
+    <g transform="translate(150,58)"><rect width="16" height="9" rx="2" fill="#fff" stroke="#18203d" stroke-width="1.5"/><circle cx="4" cy="4.5" r="2" fill="#ef4444"/></g></svg>`;
+  const con=kind==='build';
+  return `<svg viewBox="0 0 200 140"><rect x="10" y="120" width="180" height="4" rx="2" fill="#2a3150"/>
+    <rect x="28" y="56" width="34" height="64" fill="${con?'#c7ccd8':'#9b3b32'}"/>
+    ${Array.from({length:6},(_,i)=>`<path d="M28 ${62+i*10}h34" stroke="${con?'#b3b9c7':'#7f2f28'}" stroke-width="1"/>`).join('')}
+    <rect x="34" y="40" width="14" height="80" fill="${con?'#d5d9e2':'#e9ecf2'}"/>
+    <path d="M44 30 L170 26 L172 36 L44 42Z" fill="${con?'#aab1c2':'#cfd5e1'}"/>
+    <rect x="50" y="40" width="108" height="80" fill="${con?'#e3e6ee':'#25304f'}" ${con?'stroke="#9aa2b6" stroke-dasharray="4 3" stroke-width="1.5"':''}/>
+    ${con?'':Array.from({length:5},(_,i)=>`<path d="M${50+i*21.6} 40v80" stroke="#3d4a72" stroke-width="1.4"/>`).join('')+Array.from({length:4},(_,i)=>`<path d="M50 ${56+i*16}h108" stroke="#3d4a72" stroke-width="1.4"/>`).join('')}
+    ${con?'':`<path d="M54 44 L78 44 L60 70Z" fill="#fff" opacity=".12"/>`}
+    <rect x="158" y="44" width="22" height="76" fill="${con?'#d5d9e2':'#e9ecf2'}"/>
+    <circle cx="169" cy="58" r="6" fill="none" stroke="#9aa2b6" stroke-width="2" stroke-dasharray="3 2"/>
+    <path d="M164 74h8v8h6M168 88h-6v10h10M166 104v10" stroke="#aab1c2" stroke-width="1.4" fill="none"/>
+    <rect x="${con?60:56}" y="${con?72:74}" width="${con?88:96}" height="${con?22:26}" rx="3" fill="${con?'#fff':c}" ${con?'stroke="#f5a524" stroke-width="2"':''}/>
+    <text x="104" y="${con?88:93}" text-anchor="middle" font-family="Prompt" font-weight="700" font-size="${con?15:19}" fill="${con?'#b26e00':'#fff'}">${esc(label)}</text>
+    ${con?`<path d="M178 120V12M178 14h-60M178 14l-12 12M140 14v26" stroke="#f5a524" stroke-width="3" fill="none"/><rect x="134" y="40" width="12" height="7" fill="#f5a524"/>
+      <path d="M14 120l6-14 6 14Z" fill="#ff8a1f"/><path d="M16.5 114h7" stroke="#fff" stroke-width="2"/>
+      <rect x="54" y="104" width="100" height="10" fill="url(#hz)"/><defs><pattern id="hz" width="12" height="10" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><rect width="6" height="10" fill="#f5a524"/><rect x="6" width="6" height="10" fill="#18203d"/></pattern></defs>`:''}
+  </svg>`;
+}
+function renderMap(){
+  const M=$('#map'); if(!M)return;
+  const per=S.blds.map(b=>[b,sum(S.recs.filter(r=>r.b===b),'n')]), all=per.reduce((a,x)=>a+x[1],0), max=Math.max(1,...per.map(x=>x[1]));
+  const small=window.innerWidth<=900, W=M.clientWidth||1200, base=small?150:Math.min(W*0.17,250);
+  // auto-position for buildings not in MAP_POS
+  const free=[[30,40],[75,85],[52,55],[22,88],[90,88]];let fi=0;
+  const nodes=per.map(([b,n],i)=>{
+    const pos=CONFIG.MAP_POS[b]||free[fi++%free.length], none=!n, note=CONFIG.BUILDING_NOTE[b];
+    const size=Math.round(none?base*0.72:base*(0.5+0.5*Math.sqrt(n/max)));
+    const kind=b===CONFIG.PARKING?'park':(none?'build':'bld');
+    const R=S.recs.filter(r=>r.b===b), dv=sum(R,'dvr'), nv=sum(R,'nvr');
+    return `<div class="node ${none?'none':''} ${S.f.bld===b?'sel':''}" data-b="${esc(b)}" style="--c:${bc(b)};--d:${(i*.37)%3}s;left:${pos[0]}%;top:${pos[1]}%;animation-delay:${i*0.06}s"
+      title="${esc(b)}: ${n} ตัว${dv?' · DVR '+dv:''}${nv?' · NVR '+nv:''}">
+      <div class="circ" style="width:${size}px;height:${size}px">${bSvg(b,bc(b),kind)}${n?`<span class="badge"><i class="bi bi-camera-video-fill"></i>${pct(n,all).toFixed(1)}%</span>`:''}</div>
+      <div class="lbl"><small>${none?esc(note||'ยังไม่มีจุดติดตั้ง'):'CCTV '+esc(b)}</small><b>${none?(note?'':'0'):fmt(n)}${none?'':'<span>ตัว</span>'}</b></div></div>`;
+  }).join('');
+  const rank=[...per].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  M.innerHTML=`<div class="mapinfo"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span class="mapcam"><i class="bi bi-camera-video-fill"></i></span><div><b style="font-size:13px;letter-spacing:.5px">CCTV SYSTEM</b><div style="font-size:11px;color:var(--muted)">Faculty of Engineering · MSU</div></div></div><h4>รวมกล้องวงจรปิด CCTV ทั้งคณะ</h4><div class="tot">${fmt(all)}<small> ตัว</small></div>
+      <div style="font-size:12.5px;color:var(--muted)">${rank.length} อาคาร/พื้นที่ · DVR ${sum(S.recs,'dvr')} · NVR ${sum(S.recs,'nvr')} · ${S.dates.length} ระยะการติดตั้ง</div>
+      <div class="rk">${rank.map(([b,n])=>`<div data-b="${esc(b)}"><em>${esc(b===CONFIG.PARKING?'ลานจอด':b)}</em><i><span style="width:${n/max*100}%;background:${bc(b)}"></span></i><b>${fmt(n)}</b></div>`).join('')}</div></div>
+${nodes}`;
+  if(!M.dataset.done){M.dataset.done=1;M.classList.add('intro');setTimeout(()=>M.classList.remove('intro'),2000);}
+  M.querySelectorAll('.node,.rk div').forEach(el=>el.onclick=()=>bldPopup(el.dataset.b));
+}
+let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(renderMap,200)});
+(function(){const C=CONFIG.CONTACT;$('#cName').textContent=C.name;$('#cPos').textContent=C.position;$('#cTel').textContent=C.tel;$('#cTel').href='tel:'+C.tel.replace(/\D/g,'');
+  $('#cMail').href='mailto:'+C.email;if(C.form){$('#cForm').href=C.form;$('#cForm').style.display='';}})();
+
+/* ---------- Ticker ---------- */
+function renderTicker(){
+  const R=S.recs,all=sum(R,'n');if(!R.length)return;
+  const per=S.blds.map(b=>[b,sum(R.filter(r=>r.b===b),'n')]).sort((a,b)=>b[1]-a[1]);
+  const lastK=S.dates[S.dates.length-1],lastB=[...new Set(R.filter(r=>r.dkey===lastK).map(r=>r.b))];
+  const lib=R.filter(r=>/ห้องสมุด/.test(r.loc)).length, empty=per.filter(p=>!p[1]).map(p=>p[0]);
+  const items=[
+    `📹 คณะวิศวกรรมศาสตร์มีกล้องวงจรปิดรวม <b>${fmt(all)}</b> ตัว ครอบคลุม <b>${per.filter(p=>p[1]).length}</b> อาคาร/พื้นที่`,
+    `🏢 อาคาร <b>${per[0][0]}</b> มีกล้องมากที่สุด <b>${fmt(per[0][1])}</b> ตัว (${pct(per[0][1],all).toFixed(1)}%)`,
+    lastK?`🆕 ติดตั้งล่าสุดเมื่อ <b>${thDate(new Date(lastK+'T00:00'),{day:'numeric',month:'long',year:'numeric'})}</b> ที่ ${lastB.join(', ')} จำนวน <b>${fmt(sum(R.filter(r=>r.dkey===lastK),'n'))}</b> ตัว`:'',
+    `💾 เครื่องบันทึกข้อมูล DVR <b>${sum(R,'dvr')}</b> เครื่อง และ NVR <b>${sum(R,'nvr')}</b> เครื่อง`,
+    `🌳 จุดติดตั้งภายนอกอาคารและลานจอดรถ <b>${R.filter(r=>r.zone==='ภายนอกอาคาร'||r.zone==='ลานจอดรถ').length}</b> จุด`,
+    lib?`📚 พื้นที่ห้องสมุดมีกล้องดูแล <b>${lib}</b> จุด`:'',
+    S.dates.length>1?`📈 ติดตั้งแล้ว <b>${S.dates.length}</b> ระยะ ตั้งแต่ ${thDate(new Date(S.dates[0]+'T00:00'),{month:'long',year:'numeric'})}`:'',
+    empty.length?`🏗️ ${empty.map(b=>b+(CONFIG.BUILDING_NOTE[b]?' ('+CONFIG.BUILDING_NOTE[b]+')':'')).join(', ')} — ยังไม่มีจุดติดตั้ง`:'',
+    `🔄 ข้อมูลอัปเดตอัตโนมัติจาก Google Sheets ทุก ${CONFIG.REFRESH_MIN} นาที`
+  ].filter(Boolean);
+  $('#tick').innerHTML=items.join(' &nbsp;&nbsp;•&nbsp;&nbsp; ');
+}
+
+/* ---------- Active filters ---------- */
+function renderAF(){
+  const F=S.f,lab={bld:'อาคาร',date:'วันที่',floor:'ชั้น',zone:'พื้นที่',rec:'เครื่องบันทึก'},rl={any:'มี DVR/NVR',dvr:'DVR',nvr:'NVR',none:'ไม่มี'};
+  const it=Object.keys(F).filter(k=>F[k]).map(k=>`<span class="af" data-k="${k}">${lab[k]}: <b>${esc(k==='date'?thDate(new Date(F[k]+'T00:00')):k==='rec'?rl[F[k]]:F[k])}</b><i class="bi bi-x-circle-fill"></i></span>`);
+  if(S.q)it.push(`<span class="af" data-k="q">ค้นหา: <b>${esc(S.q)}</b><i class="bi bi-x-circle-fill"></i></span>`);
+  if(it.length>1)it.push('<span class="af clr" data-k="all">ล้างตัวกรองทั้งหมด</span>');
+  $('#afs').innerHTML=it.join('');
+  $$('#afs .af').forEach(el=>el.onclick=()=>{const k=el.dataset.k;if(k==='all')return clearF();if(k==='q'){S.q='';$('#q').value='';}else S.f[k]='';S.page=1;syncSelects();render();});
+  const n=it.length-(it.length>1?1:0);
+  $('#fltChip').style.display=n?'':'none';$('#fltTxt').textContent=`กำลังกรองข้อมูล ${n} เงื่อนไข · ${fmt(S.list.length)} จุด — คลิกเพื่อล้าง`;
+}
+
+/* ---------- Table / cards ---------- */
+const COLS=[
+  {k:'no',t:'#',c:1},{k:'date',t:'วันที่ติดตั้ง'},{k:'b',t:'อาคาร'},{k:'loc',t:'ตำแหน่งจุดที่ติดตั้ง'},
+  {k:'floor',t:'ชั้น',c:1},{k:'zone',t:'ลักษณะพื้นที่'},{k:'n',t:'จำนวนกล้อง',c:1},{k:'dvr',t:'DVR',c:1},{k:'nvr',t:'NVR',c:1}
+];
+function sorted(){
+  const L=[...S.list],{k,dir}=S.sort;if(!k||k==='no')return dir<0?L.reverse():L;
+  const g=r=>k==='date'?(r.dkey||''):k==='b'?String(S.blds.indexOf(r.b)).padStart(3,'0'):k==='floor'?(r.floor??99):r[k];
+  return L.sort((a,b)=>{const x=g(a),y=g(b);return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'th',{numeric:true}))*dir;});
+}
+const bchip=b=>`<span class="bchip" style="--c:${bc(b)}">${esc(b)}</span>`;
+const yes=(v,t)=>v?`<span class="yes ${t}" title="${t==='d'?'DVR':'NVR'}"><i class="bi bi-check-lg"></i></span>`:'<span class="no">–</span>';
+const zoneH=z=>`<span class="zone"><i class="bi ${ZONES[z].i}" style="color:${ZONES[z].c}"></i>${esc(z)}</span>`;
+function renderData(){
+  const L=sorted(),n=L.length,ps=+$('#pgSize').value||n||1,pages=Math.max(1,Math.ceil(n/ps));
+  if(S.page>pages)S.page=pages;const sl=L.slice((S.page-1)*ps,S.page*ps);
+  $('#cntRows').textContent=`แสดง ${fmt(n)} จาก ${fmt(S.recs.length)} จุดติดตั้ง`;
+  if(!n){$('#view').innerHTML='<div class="empty"><i class="bi bi-camera-video-off"></i>ไม่พบจุดติดตั้งที่ตรงกับเงื่อนไข</div>';$('#pager').innerHTML='';return;}
+  if(S.view==='table'){
+    $('#view').innerHTML=`<div class="tw"><table><thead><tr>${COLS.map(c=>`<th data-k="${c.k}" class="${c.c?'c':''} ${S.sort.k===c.k?'sd':''}">${c.t}<i class="bi ${S.sort.k===c.k?(S.sort.dir>0?'bi-sort-down-alt':'bi-sort-up'):'bi-arrow-down-up'}"></i></th>`).join('')}</tr></thead><tbody>${
+      sl.map(r=>`<tr data-id="${r.id}"><td class="c n">${r.id+1}</td><td style="white-space:nowrap">${thDate(r.date)}</td><td>${bchip(r.b)}</td><td class="loc">${esc(r.loc)}</td>
+        <td class="c">${r.floor??'<span class="no">–</span>'}</td><td>${zoneH(r.zone)}</td><td class="c"><b>${fmt(r.n)}</b></td><td class="c">${yes(r.dvr,'d')}</td><td class="c">${yes(r.nvr,'v')}</td></tr>`).join('')}</tbody></table></div>`;
+    $$('thead th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;S.sort.k===k?S.sort.dir*=-1:(S.sort={k,dir:1});renderData();});
+    $$('tbody tr').forEach(tr=>tr.onclick=()=>recPopup(+tr.dataset.id));
+  }else{
+    $('#view').innerHTML='<div class="cards">'+sl.map(r=>`<div class="cam" style="--c:${bc(r.b)}" data-id="${r.id}"><div class="scr"><span class="rec">CAM ${String(r.id+1).padStart(3,'0')}</span><span class="bn">${esc(r.b===CONFIG.PARKING?'ลานจอด':r.b)}</span>
+      <i class="bi ${ZONES[r.zone].i}"></i><span class="ts">${r.date?r.date.toLocaleDateString('th-TH'):''}</span><span class="rcd">${r.dvr?'<span class="tag dvr">DVR</span>':''}${r.nvr?'<span class="tag nvr">NVR</span>':''}</span></div>
+      <div class="bd"><b>${esc(r.loc)}</b><span>${floorLbl(r.floor)} · ${esc(r.zone)}</span></div></div>`).join('')+'</div>';
+    $$('.cam').forEach(el=>el.onclick=()=>recPopup(+el.dataset.id));
+  }
+  if(pages<=1){$('#pager').innerHTML=`<span>ทั้งหมด ${fmt(n)} รายการ</span>`;return;}
+  const B=(p,l=p,d=false)=>`<button data-p="${p}" class="${p===S.page&&l===p?'on':''}" ${d?'disabled':''}>${l}</button>`;
+  let h=B(S.page-1,'<i class="bi bi-chevron-left"></i>',S.page===1),last=0;
+  [...new Set([1,pages,S.page-1,S.page,S.page+1])].filter(p=>p>=1&&p<=pages).sort((a,b)=>a-b).forEach(p=>{if(p-last>1)h+='<span>…</span>';h+=B(p);last=p;});
+  h+=B(S.page+1,'<i class="bi bi-chevron-right"></i>',S.page===pages);
+  $('#pager').innerHTML=`<span>หน้า ${S.page}/${pages} · รายการที่ ${fmt((S.page-1)*ps+1)}–${fmt(Math.min(S.page*ps,n))}</span><div class="pg">${h}</div>`;
+  $$('#pager button[data-p]').forEach(b=>b.onclick=()=>{S.page=+b.dataset.p;renderData();$('#dataSec').scrollIntoView({behavior:'smooth'});});
+}
+
+/* =====================================================================
+   POPUPS — รายละเอียดครบถ้วน
+   ===================================================================== */
+let cur={type:'',id:null};
+function modal({icon,color,title,sub,body,foot}){
+  $('#mIcon').innerHTML=icon;$('#mh').style.background=color||'';$('#mTitle').textContent=title;$('#mSub').innerHTML=sub||'';
+  $('#mBody').innerHTML=body;$('#mFoot').innerHTML=foot||'';$('#mask').classList.add('show');$('#mBody').scrollTop=0;
+}
+function closeModal(){$('#mask').classList.remove('show');cur={type:'',id:null};}
+$('#mClose').onclick=()=>{stopKiosk();closeModal();};
+$('#mask').onclick=e=>{if(e.target.id==='mask'){stopKiosk();closeModal();}};
+const gradOf=c=>`linear-gradient(120deg,${c},color-mix(in srgb,${c} 55%,#18203d))`;
+function itemRow(r,showB=true){return `<div class="it" data-id="${r.id}"><span class="nn">${r.id+1}</span><i class="bi ${ZONES[r.zone].i}" style="color:${ZONES[r.zone].c}"></i><span>${esc(r.loc)}</span><span class="rt">${showB?bchip(r.b):''}${r.dvr?'<span class="tag dvr">DVR</span>':''}${r.nvr?'<span class="tag nvr">NVR</span>':''}</span></div>`;}
+function bindItems(){$$('#mBody .it[data-id]').forEach(el=>el.onclick=()=>{stopKiosk();recPopup(+el.dataset.id)});}
+
+/* ---------- Record popup ---------- */
+function recPopup(id){
+  const r=S.recs[id];if(!r)return;cur={type:'rec',id};
+  const L=S.list.length?S.list:S.recs,pos=L.indexOf(r);
+  const same=S.recs.filter(x=>x!==r&&x.b===r.b&&x.floor===r.floor);
+  const bTot=sum(S.recs.filter(x=>x.b===r.b),'n');
+  const raw=S.headers.map((h,i)=>`<tr class="${r.flagHit.includes(i)||(i===S.col.dvr&&r.dvr)||(i===S.col.nvr&&r.nvr)?'hit':''}"><td>${esc(h)}</td><td>${esc(r.raw[i])||'<span class="no">–</span>'}</td></tr>`).join('');
+  modal({icon:'<i class="bi bi-camera-video-fill"></i>',color:gradOf(bc(r.b)),title:r.loc,
+    sub:`${r.b===CONFIG.PARKING?r.b:'อาคาร '+esc(r.b)} · ${floorLbl(r.floor)} · จุดติดตั้งที่ ${r.id+1} (แถวที่ ${r.row} ในชีต)`,
+    body:`<div class="mgrid">
+      <div class="fld wide"><div class="k"><i class="bi bi-geo-alt-fill"></i>ตำแหน่งจุดที่ติดตั้ง</div><div class="v">${esc(r.loc)}</div></div>
+      <div class="fld"><div class="k"><i class="bi bi-building"></i>อาคาร / พื้นที่</div><div class="v">${bchip(r.b)} <small>มีกล้องทั้งอาคาร ${fmt(bTot)} ตัว</small></div></div>
+      <div class="fld"><div class="k"><i class="bi bi-calendar-event"></i>วันที่ติดตั้ง</div><div class="v">${thDate(r.date,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}<br><small>${r.dkey?'ระยะที่ '+phaseNo(r.dkey)+' จาก '+S.dates.length+' ระยะ':''}</small></div></div>
+      <div class="fld"><div class="k"><i class="bi bi-layers"></i>ชั้น</div><div class="v">${floorLbl(r.floor)}<br><small>${r.fsrc||'ไม่ระบุในข้อมูล'}</small></div></div>
+      <div class="fld"><div class="k"><i class="bi bi-pin-map"></i>ลักษณะพื้นที่</div><div class="v">${zoneH(r.zone)}</div></div>
+      <div class="fld"><div class="k"><i class="bi bi-camera"></i>จำนวนกล้อง</div><div class="v">${fmt(r.n)} ตัว</div></div>
+      <div class="fld"><div class="k"><i class="bi bi-hdd-fill"></i>เครื่องบันทึก DVR</div><div class="v">${r.dvr?'<span class="tag dvr" style="font-size:13px">✔ มี '+r.dvr+' เครื่อง</span>':'ไม่มี'}</div></div>
+      <div class="fld"><div class="k"><i class="bi bi-hdd-network-fill"></i>เครื่องบันทึก NVR</div><div class="v">${r.nvr?'<span class="tag nvr" style="font-size:13px">✔ มี '+r.nvr+' เครื่อง</span>':'ไม่มี'}</div></div>
+    </div>
+    <div class="mcols" style="margin-top:4px">
+      <div><div class="sec"><i class="bi bi-table"></i>ข้อมูลต้นฉบับจาก Google Sheets</div><table class="raw">${raw}</table></div>
+      <div><div class="sec"><i class="bi bi-diagram-3-fill"></i>จุดติดตั้งอื่นใน${r.b===CONFIG.PARKING?r.b:'อาคาร '+esc(r.b)} ${floorLbl(r.floor)} (${same.length} จุด)</div>
+        ${same.length?`<div class="mlist">${same.slice(0,14).map(x=>itemRow(x,false)).join('')}</div>${same.length>14?`<p style="color:var(--muted);font-size:12.5px;margin-top:6px">และอีก ${same.length-14} จุด</p>`:''}`:'<p style="color:var(--muted)">ไม่มีจุดติดตั้งอื่นในชั้นนี้</p>'}</div>
+    </div>`,
+    foot:`<span class="muted">${pos>=0?`รายการที่ ${pos+1} จาก ${L.length} · กด ← → เพื่อเลื่อน`:''}</span>
+      <button class="btn" onclick="bldPopup('${esc(r.b)}')"><i class="bi bi-buildings"></i>ดูทั้งอาคาร</button>
+      <button class="btn" onclick="navRec(-1)"><i class="bi bi-chevron-left"></i>ก่อนหน้า</button><button class="btn" onclick="navRec(1)">ถัดไป<i class="bi bi-chevron-right"></i></button>
+      <button class="btn b1" id="mCopy"><i class="bi bi-clipboard"></i>คัดลอก</button>`});
+  bindItems();
+  $('#mCopy').onclick=()=>navigator.clipboard.writeText([`ตำแหน่ง: ${r.loc}`,`อาคาร: ${r.b}`,`ชั้น: ${floorLbl(r.floor)}`,`ลักษณะพื้นที่: ${r.zone}`,`วันที่ติดตั้ง: ${thDate(r.date)}`,`DVR: ${r.dvr?'มี':'ไม่มี'}`,`NVR: ${r.nvr?'มี':'ไม่มี'}`].join('\n')).then(()=>toast('คัดลอกแล้ว','ข้อมูลจุดติดตั้งถูกคัดลอกไปยังคลิปบอร์ด','bi-clipboard-check'));
+}
+function navRec(d){const L=sorted().length?sorted():S.recs;let p=L.findIndex(x=>x.id===cur.id);p=(p+d+L.length)%L.length;recPopup(L[p].id);}
+
+/* ---------- Building popup ---------- */
+function bldPopup(b){
+  cur={type:'bld',id:b};
+  const R=S.recs.filter(r=>r.b===b),n=sum(R,'n'),all=sum(S.recs,'n'),rank=S.blds.map(x=>[x,sum(S.recs.filter(r=>r.b===x),'n')]).sort((a,c)=>c[1]-a[1]).findIndex(x=>x[0]===b)+1;
+  const groups={};R.forEach(r=>(groups[floorLbl(r.floor)]=groups[floorLbl(r.floor)]||[]).push(r));
+  const gk=Object.keys(groups).sort((a,c)=>(parseInt(a.replace(/\D/g,''))||99)-(parseInt(c.replace(/\D/g,''))||99));
+  const zc=Object.keys(ZONES).map(z=>[z,R.filter(r=>r.zone===z).length]).filter(x=>x[1]);
+  const ph=[...new Set(R.map(r=>r.dkey).filter(Boolean))].sort();
+  const idx=S.blds.indexOf(b);
+  modal({icon:b===CONFIG.PARKING?'<i class="bi bi-p-circle-fill"></i>':esc(b),color:gradOf(bc(b)),title:b===CONFIG.PARKING?b:'อาคาร '+b,
+    sub:n?`กล้องวงจรปิด ${fmt(n)} ตัว · ${pct(n,all).toFixed(1)}% ของทั้งคณะ · อันดับที่ ${rank} จาก ${S.blds.length}`:esc(CONFIG.BUILDING_NOTE[b]||'ยังไม่มีข้อมูลจุดติดตั้งในอาคารนี้'),
+    body:n?`<div class="mgrid">
+        <div class="fld big"><div class="k"><i class="bi bi-camera-video"></i>จำนวนกล้อง</div><div class="v" style="color:${bc(b)}">${fmt(n)}</div></div>
+        <div class="fld big"><div class="k"><i class="bi bi-hdd-fill"></i>DVR</div><div class="v" style="color:#e07000">${sum(R,'dvr')}</div></div>
+        <div class="fld big"><div class="k"><i class="bi bi-hdd-network-fill"></i>NVR</div><div class="v" style="color:#6a2fd6">${sum(R,'nvr')}</div></div>
+        <div class="fld big"><div class="k"><i class="bi bi-layers"></i>จำนวนชั้นที่ติดตั้ง</div><div class="v">${gk.filter(g=>g!=='ไม่ระบุชั้น').length||'-'}</div></div>
+        <div class="fld wide"><div class="k"><i class="bi bi-calendar-event"></i>วันที่ติดตั้ง</div><div class="v">${ph.map(k=>`ระยะที่ ${phaseNo(k)} · ${thDate(new Date(k+'T00:00'),{day:'numeric',month:'long',year:'numeric'})} (${fmt(sum(R.filter(r=>r.dkey===k),'n'))} ตัว)`).join('<br>')||'-'}</div></div>
+      </div>
+      <div class="mcols" style="margin-top:4px">
+        <div><div class="sec"><i class="bi bi-bar-chart-fill"></i>จำนวนกล้องรายชั้น</div><div style="height:${Math.max(160,gk.length*38)}px"><canvas id="mcF"></canvas></div>
+          <div class="sec"><i class="bi bi-pin-map-fill"></i>ลักษณะพื้นที่</div><div class="tags" style="display:flex;gap:6px;flex-wrap:wrap">${zc.map(([z,c])=>`<span class="tag" style="font-size:12.5px;padding:4px 10px">${zoneH(z)} <b>${c}</b></span>`).join('')}</div></div>
+        <div><div class="sec"><i class="bi bi-list-check"></i>รายการจุดติดตั้งทั้งหมด (${R.length} จุด)</div>
+          ${gk.map(g=>`<div class="fgroup"><h4><i class="bi bi-layers-fill" style="color:${bc(b)}"></i>${g}<span>${groups[g].length} จุด</span></h4><div class="mlist">${groups[g].map(r=>itemRow(r,false)).join('')}</div></div>`).join('')}</div>
+      </div>`:`<div class="empty"><i class="bi bi-cone-striped"></i>${CONFIG.BUILDING_NOTE[b]?esc(CONFIG.BUILDING_NOTE[b])+' — ':''}ยังไม่มีการติดตั้งกล้องวงจรปิดในพื้นที่นี้</div>`,
+    foot:`<span class="muted">พื้นที่ ${idx+1} จาก ${S.blds.length}</span>
+      <button class="btn" onclick="navBld(-1)"><i class="bi bi-chevron-left"></i>ก่อนหน้า</button><button class="btn" onclick="navBld(1)">ถัดไป<i class="bi bi-chevron-right"></i></button>
+      ${n?`<button class="btn b1" onclick="S.f.bld='${esc(b)}';S.page=1;syncSelects();render();closeModal();$('#dataSec').scrollIntoView({behavior:'smooth'})"><i class="bi bi-funnel-fill"></i>กรองตารางเฉพาะอาคารนี้</button>`:''}`});
+  bindItems();
+  if(n)mk('mcF',{type:'bar',data:{labels:gk,datasets:[{data:gk.map(g=>sum(groups[g],'n')),backgroundColor:bc(b),borderRadius:6,maxBarThickness:24}]},plugins:[{id:'lbl',afterDatasetsDraw(ch){const{ctx}=ch;ctx.save();ctx.font="600 12px Prompt";ctx.fillStyle='#18203d';ch.getDatasetMeta(0).data.forEach((e,i)=>ctx.fillText(ch.data.datasets[0].data[i],e.x+6,e.y+4));ctx.restore();}}],
+    options:{indexAxis:'y',maintainAspectRatio:false,layout:{padding:{right:24}},scales:{x:{...grid},y:{grid:{display:false}}},plugins:{legend:{display:false}}}});
+}
+function navBld(d){let i=S.blds.indexOf(cur.id);i=(i+d+S.blds.length)%S.blds.length;bldPopup(S.blds[i]);}
+
+/* ---------- KPI popups ---------- */
+function kpiPopup(k){
+  const L=S.list;cur={type:'kpi',id:k};
+  if(k==='all'||k==='bld'){
+    const all=sum(L,'n');
+    modal({icon:'<i class="bi bi-buildings-fill"></i>',title:'สรุปจำนวนกล้องวงจรปิดรายอาคาร',sub:`รวม ${fmt(all)} ตัว จาก ${fmt(L.length)} จุดติดตั้ง`,
+      body:`<table class="raw"><tr><td style="font-weight:600;color:var(--ink)">อาคาร / พื้นที่</td><td style="font-weight:600">จำนวนกล้อง · สัดส่วน · DVR/NVR · วันที่ติดตั้ง</td></tr>${S.blds.map(b=>{const R=L.filter(r=>r.b===b),n=sum(R,'n');
+        return `<tr style="cursor:pointer" onclick="bldPopup('${esc(b)}')"><td>${bchip(b)}</td><td><b>${fmt(n)}</b> ตัว · ${pct(n,all).toFixed(1)}% <div style="display:inline-block;vertical-align:middle;width:120px;height:6px;border-radius:6px;background:#eef1f7;margin:0 8px"><div style="height:100%;border-radius:6px;width:${pct(n,all)}%;background:${bc(b)}"></div></div>${sum(R,'dvr')?`<span class="tag dvr">DVR ${sum(R,'dvr')}</span> `:''}${sum(R,'nvr')?`<span class="tag nvr">NVR ${sum(R,'nvr')}</span> `:''}<small style="color:var(--muted)">${[...new Set(R.map(r=>r.dkey).filter(Boolean))].map(x=>thDate(new Date(x+'T00:00'))).join(', ')}</small></td></tr>`}).join('')}
+        <tr><td style="font-weight:600;color:var(--ink)">รวมทั้งหมด</td><td><b>${fmt(all)}</b> ตัว · DVR ${sum(L,'dvr')} · NVR ${sum(L,'nvr')}</td></tr></table>`,
+      foot:'<span class="muted">คลิกแถวเพื่อดูรายละเอียดของอาคาร</span>'});return;
+  }
+  if(k==='dvr'||k==='nvr'){
+    const R=L.filter(r=>r[k]);
+    modal({icon:`<i class="bi ${k==='dvr'?'bi-hdd-fill':'bi-hdd-network-fill'}"></i>`,color:k==='dvr'?gradOf('#ff8a1f'):gradOf('#7b3fe4'),title:`จุดที่มีเครื่องบันทึก ${k.toUpperCase()}`,
+      sub:`${k==='dvr'?'Digital Video Recorder':'Network Video Recorder'} · รวม ${sum(R,k)} เครื่อง`,
+      body:R.length?`<div class="mlist">${R.map(r=>itemRow(r)).join('')}</div>`:'<div class="empty"><i class="bi bi-hdd"></i>ไม่มีรายการ</div>',
+      foot:`<span class="muted">คลิกรายการเพื่อดูรายละเอียด</span><button class="btn b1" onclick="S.f.rec='${k}';S.page=1;syncSelects();render();closeModal();$('#dataSec').scrollIntoView({behavior:'smooth'})"><i class="bi bi-funnel-fill"></i>กรองในตาราง</button>`});
+    bindItems();return;
+  }
+  if(k==='out'){
+    const Z=Object.keys(ZONES).filter(z=>L.some(r=>r.zone===z));
+    modal({icon:'<i class="bi bi-pin-map-fill"></i>',color:gradOf('#12b76a'),title:'จุดติดตั้งตามลักษณะพื้นที่',sub:'จำแนกอัตโนมัติจากข้อความตำแหน่งที่ติดตั้ง',
+      body:Z.map(z=>{const R=L.filter(r=>r.zone===z);return `<div class="fgroup"><h4>${zoneH(z)}<span>${R.length} จุด</span></h4><div class="mlist">${R.map(r=>itemRow(r)).join('')}</div></div>`}).join(''),
+      foot:'<span class="muted">คลิกรายการเพื่อดูรายละเอียด</span>'});bindItems();return;
+  }
+  if(k==='phase'){
+    let cum=0;
+    modal({icon:'<i class="bi bi-calendar2-week-fill"></i>',color:gradOf('#ff3d7f'),title:'ไทม์ไลน์การติดตั้งกล้องวงจรปิด',sub:`ทั้งหมด ${S.dates.length} ระยะ`,
+      body:`<div class="tl">${S.dates.map((d,i)=>{const R=S.recs.filter(r=>r.dkey===d),n=sum(R,'n');cum+=n;const bs=[...new Set(R.map(r=>r.b))];
+        return `<div class="st" data-d="${d}"><b>ระยะที่ ${i+1} · ${thDate(new Date(d+'T00:00'),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b>
+          <p>ติดตั้ง <b style="color:var(--ink)">${fmt(n)}</b> ตัว · ยอดสะสม ${fmt(cum)} ตัว · DVR ${sum(R,'dvr')} · NVR ${sum(R,'nvr')}</p>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px">${bs.map(b=>`${bchip(b)}<small style="color:var(--muted);align-self:center">${sum(R.filter(r=>r.b===b),'n')}</small>`).join(' ')}</div></div>`}).join('')}</div>`,
+      foot:'<span class="muted">คลิกแต่ละระยะเพื่อกรองข้อมูลในตาราง</span>'});
+    $$('.tl .st').forEach(el=>el.onclick=()=>{S.f.date=el.dataset.d;S.page=1;syncSelects();render();closeModal();$('#dataSec').scrollIntoView({behavior:'smooth'});});
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(!$('#mask').classList.contains('show'))return;
+  if(e.key==='Escape'){stopKiosk();closeModal();}
+  if(e.key==='ArrowRight'){if(cur.type==='rec')navRec(1);else if(cur.type==='bld')navBld(1);}
+  if(e.key==='ArrowLeft'){if(cur.type==='rec')navRec(-1);else if(cur.type==='bld')navBld(-1);}
+});
+
+/* =====================================================================
+   BUTTONS / KIOSK / WELCOME
+   ===================================================================== */
+$('#btnRefresh').onclick=()=>load();
+$('#btnFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});};
+document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;$('#btnFull').innerHTML=f?'<i class="bi bi-fullscreen-exit"></i><span>ออกเต็มจอ</span>':'<i class="bi bi-arrows-fullscreen"></i><span>เต็มจอ</span>';});
+$('#btnPrint').onclick=()=>window.print();
+$('#btnCsv').onclick=()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const H=['ลำดับ','วันที่ติดตั้ง','อาคาร','ตำแหน่งจุดที่ติดตั้ง','ชั้น','ลักษณะพื้นที่','จำนวนกล้อง','DVR','NVR'];
+  const rows=sorted().map(r=>[r.id+1,thDate(r.date),r.b,r.loc,r.floor??'',r.zone,r.n,r.dvr,r.nvr]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+[H,...rows].map(x=>x.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  a.download='CCTV_ENG_MSU_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  toast('ส่งออกข้อมูลสำเร็จ',`ดาวน์โหลด ${fmt(rows.length)} รายการ (เปิดด้วย Excel ได้)`,'bi-file-earmark-check-fill');
+};
+setInterval(()=>{countdown--;if(countdown<=0)load();const m=Math.max(0,Math.floor(countdown/60)),s=Math.max(0,countdown%60);$('#cnt').textContent=`${m}:${String(s).padStart(2,'0')} นาที`;},1000);
+
+let kT=null,kI=0,kStart=0;
+function startKiosk(){
+  if(!S.blds.length)return;
+  document.body.classList.add('kiosk');$('#btnKiosk').classList.add('on');$('#btnKiosk').innerHTML='<i class="bi bi-stop-circle-fill"></i><span>หยุดนำเสนอ</span>';
+  if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});
+  const list=S.blds.filter(b=>S.recs.some(r=>r.b===b));kI=0;
+  const step=()=>{if(kI<list.length){bldPopup(list[kI]);}else{closeModal();window.scrollTo({top:0,behavior:'smooth'});}kI=(kI+1)%(list.length+1);kStart=performance.now();};
+  step();kT=setInterval(step,CONFIG.KIOSK_SEC*1000);
+  (function bar(){if(!kT)return;$('#kbar').style.width=Math.min(100,(performance.now()-kStart)/(CONFIG.KIOSK_SEC*10))+'%';requestAnimationFrame(bar);})();
+}
+function stopKiosk(){if(!kT)return;clearInterval(kT);kT=null;document.body.classList.remove('kiosk');$('#btnKiosk').classList.remove('on');$('#btnKiosk').innerHTML='<i class="bi bi-play-circle-fill"></i><span>โหมดนำเสนอ</span>';}
+$('#btnKiosk').onclick=()=>kT?(stopKiosk(),closeModal()):startKiosk();
+
+function toast(h,p,ic='bi-info-circle-fill'){
+  $('#toastH').innerHTML=`<i class="bi ${ic}" style="color:var(--violet)"></i>${esc(h)}`;$('#toastP').innerHTML=p;
+  const t=$('#toast');t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),8000);
+}
+function welcome(){
+  const h=new Date().getHours(),g=h<12?'สวัสดีตอนเช้า':h<17?'สวัสดีตอนบ่าย':'สวัสดีตอนเย็น';
+  const R=S.recs,all=sum(R,'n'),top=S.blds.map(b=>[b,sum(R.filter(r=>r.b===b),'n')]).sort((a,b)=>b[1]-a[1])[0],lastK=S.dates[S.dates.length-1];
+  toast(`${g} ยินดีต้อนรับ 👋`,`ขณะนี้คณะวิศวกรรมศาสตร์มีกล้องวงจรปิด <b style="color:var(--blue)">${fmt(all)}</b> ตัว ใน <b>${S.blds.filter(b=>R.some(r=>r.b===b)).length}</b> อาคาร/พื้นที่ — มากที่สุดที่ <b>${top[0]}</b> (${fmt(top[1])} ตัว)${lastK?`<br>ติดตั้งล่าสุด ${thDate(new Date(lastK+'T00:00'),{day:'numeric',month:'long',year:'numeric'})}`:''}<br><span style="font-size:12px">💡 คลิกที่การ์ด กราฟ อาคาร หรือแถวในตาราง เพื่อดูรายละเอียดเพิ่มเติม</span>`,'bi-stars');
+}
+
+/* ---------- START ---------- */
+load();
+</script>
+</body>
+</html>
