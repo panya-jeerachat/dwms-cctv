@@ -85,7 +85,7 @@ main.wrap{flex:1}
 .kpi .lb{font-size:13px;opacity:.93}
 .kpi .val{font-size:34px;font-weight:700;line-height:1.15;margin-top:5px;font-variant-numeric:tabular-nums}
 .kpi .val small{font-size:15px;font-weight:500;opacity:.9;margin-left:4px}
-.kpi .sub{font-size:12px;opacity:.92;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .sub{font-size:12px;opacity:.92;margin-top:2px;padding-right:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi .more{position:absolute;right:14px;bottom:12px;font-size:11px;opacity:.85;z-index:1}
 .g1{background:linear-gradient(135deg,#2f6bff,#5d8eff)} .g2{background:linear-gradient(135deg,#7b3fe4,#ae6bff)}
 .g3{background:linear-gradient(135deg,#ff8a1f,#ffb547)} .g4{background:linear-gradient(135deg,#ff3d7f,#ff7aa6)}
@@ -396,13 +396,13 @@ footer a{color:var(--blue);text-decoration:none}
   </section>
 
   <section class="row r1">
-    <div class="panel"><div class="ph"><span class="ib" style="background:var(--blue)"><i class="bi bi-bar-chart-fill"></i></span><h3>จำนวนกล้องวงจรปิดแยกตามอาคาร</h3><small>คลิกแท่งเพื่อกรอง</small></div><div class="cb"><canvas id="cBld"></canvas></div></div>
+    <div class="panel"><div class="ph"><span class="ib" style="background:var(--blue)"><i class="bi bi-bar-chart-fill"></i></span><h3>จำนวนกล้องวงจรปิดแยกตามอาคารและพื้นที่</h3><small>คลิกแท่งเพื่อกรอง</small></div><div class="cb"><canvas id="cBld"></canvas></div></div>
     <div class="panel"><div class="ph"><span class="ib" style="background:var(--pink)"><i class="bi bi-pie-chart-fill"></i></span><h3>สัดส่วนจุดติดตั้ง</h3><small>คลิกเพื่อกรอง</small></div><div class="cb"><canvas id="cShare"></canvas></div></div>
     <div class="panel"><div class="ph"><span class="ib" style="background:var(--violet)"><i class="bi bi-graph-up-arrow"></i></span><h3>ความคืบหน้าการติดตั้งตามช่วงเวลา</h3><small>คลิกเพื่อกรอง</small></div><div class="cb"><canvas id="cTime"></canvas></div></div>
   </section>
 
   <section class="panel" style="margin-bottom:14px">
-    <div class="ph"><span class="ib" style="background:var(--teal)"><i class="bi bi-buildings-fill"></i></span><h3>ภาพรวมรายอาคาร</h3><small>คลิกการ์ดเพื่อดูจุดติดตั้งทั้งหมดของอาคาร</small></div>
+    <div class="ph"><span class="ib" style="background:var(--teal)"><i class="bi bi-buildings-fill"></i></span><h3>ภาพรวมรายอาคารและพื้นที่</h3><small id="bCount" style="margin-left:10px;color:var(--muted)"></small><small>คลิกการ์ดเพื่อดูจุดติดตั้งทั้งหมด</small></div>
     <div class="bgrid" id="bgrid"></div>
   </section>
 
@@ -458,6 +458,7 @@ const CONFIG = {
   HOME_URL   : 'https://eng.msu.ac.th/dwms/',
   KIOSK_SEC  : 10,                             // โหมดนำเสนอ: แสดงแต่ละอาคารกี่วินาที
   PARKING    : 'ลานจอดรถจักรยานยนต์',          // ชื่อที่ใช้แสดงผลของลานจอด
+  AREAS : ['ลานจอดรถจักรยานยนต์'],             // รายการที่เป็น "พื้นที่" (ไม่ใช่อาคาร)
   REC_CHANNELS : 16,                           // ค่าสมมติ: จำนวนช่องต่อเครื่องบันทึก (ใช้คำนวณความจุ)
   BUILDING_NOTE : {},                          // หมายเหตุอาคาร เช่น { EN9:'อาคารกำลังก่อสร้าง' }
   BUILDING_NAME : { EN4:'อาคารยานยนต์ไฟฟ้า', EN5:'อาคารรถไฟความเร็วสูง' },   // ชื่อเรียกอาคาร (ถ้ามี)
@@ -511,26 +512,32 @@ let icU=0;
 /* กล้องแบบ Bullet ติดผนัง (ใช้สื่อจุดภายนอก/รอบอาคาร) */
 function camSvg(accent='#2f6bff',opt={}){
   const u='c'+(++icU), dark=opt.dark;
-  return `<svg viewBox="0 0 128 96" xmlns="http://www.w3.org/2000/svg" class="ill"><defs>
-    <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#e9edf4"/><stop offset=".8" stop-color="#b9c2d3"/><stop offset="1" stop-color="#8e98ad"/></linearGradient>
-    <linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd6e2"/></linearGradient>
-    <linearGradient id="${u}w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa4b8"/><stop offset=".5" stop-color="#eef1f6"/><stop offset="1" stop-color="#aab3c5"/></linearGradient>
-    <radialGradient id="${u}l" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#9fc3ff"/><stop offset=".25" stop-color="#3a5fb0"/><stop offset=".6" stop-color="#121a33"/><stop offset="1" stop-color="#05070f"/></radialGradient>
-    <linearGradient id="${u}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4462"/><stop offset="1" stop-color="#151a2b"/></linearGradient></defs>
-    <ellipse cx="66" cy="88" rx="44" ry="5" fill="${dark?'rgba(0,0,0,.35)':'rgba(24,32,61,.14)'}"/>
-    <rect x="6" y="20" width="16" height="44" rx="4" fill="url(#${u}w)" stroke="#8e98ad" stroke-width=".8"/>
-    <circle cx="14" cy="27" r="1.8" fill="#7a849e"/><circle cx="14" cy="57" r="1.8" fill="#7a849e"/>
-    <path d="M20 38 L40 50 L40 58 L20 46Z" fill="url(#${u}w)" stroke="#8e98ad" stroke-width=".8"/>
-    <circle cx="42" cy="55" r="6" fill="url(#${u}w)" stroke="#8e98ad" stroke-width=".8"/>
-    <g transform="rotate(12 70 44)">
-      <rect x="34" y="30" width="72" height="30" rx="13" fill="url(#${u}b)" stroke="#8e98ad" stroke-width=".9"/>
-      <rect x="40" y="52" width="58" height="3" rx="1.5" fill="${accent}" opacity=".85"/>
-      <path d="M30 31 Q30 24 38 23 L112 21 Q116 21 116 25 L116 30 L34 33 Z" fill="url(#${u}h)" stroke="#8e98ad" stroke-width=".9"/>
-      <ellipse cx="106" cy="45" rx="7.5" ry="14.5" fill="url(#${u}f)" stroke="#5d6680" stroke-width="1"/>
-      <circle cx="107" cy="45" r="8.4" fill="url(#${u}l)" stroke="#2a3150" stroke-width="1.4"/>
-      <ellipse cx="104.6" cy="41.4" rx="2.6" ry="1.7" fill="#fff" opacity=".85"/>
-      ${[[-1,-11],[2,-10],[-1,11],[2,10]].map(([a,b])=>`<circle cx="${106+a}" cy="${45+b}" r="1.1" fill="#7a1f1f"/>`).join('')}
-      <circle cx="46" cy="38" r="2.2" fill="#ef4444"><animate attributeName="opacity" values="1;.15;1" dur="1.4s" repeatCount="indefinite"/></circle>
+  return `<svg viewBox="0 0 132 96" xmlns="http://www.w3.org/2000/svg" class="ill"><defs>
+    <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#eef1f6"/><stop offset=".85" stop-color="#c3cad8"/><stop offset="1" stop-color="#9aa4b8"/></linearGradient>
+    <linearGradient id="${u}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f9fc"/><stop offset="1" stop-color="#cfd6e2"/></linearGradient>
+    <linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa4b8"/><stop offset=".5" stop-color="#f1f4f8"/><stop offset="1" stop-color="#a9b2c4"/></linearGradient>
+    <linearGradient id="${u}f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b4563"/><stop offset="1" stop-color="#141a2c"/></linearGradient>
+    <radialGradient id="${u}l" cx=".35" cy=".32" r=".75"><stop offset="0" stop-color="#bcd6ff"/><stop offset=".22" stop-color="#4f7fd8"/><stop offset=".55" stop-color="#14204a"/><stop offset="1" stop-color="#04060d"/></radialGradient></defs>
+    <ellipse cx="72" cy="90" rx="46" ry="4.5" fill="${dark?'rgba(0,0,0,.3)':'rgba(24,32,61,.13)'}"/>
+    <!-- wall plate -->
+    <rect x="4" y="10" width="15" height="40" rx="3.5" fill="url(#${u}m)" stroke="#8e98ad" stroke-width=".8"/>
+    <circle cx="11.5" cy="16" r="1.6" fill="#7a849e"/><circle cx="11.5" cy="44" r="1.6" fill="#7a849e"/>
+    <!-- arm: out from wall, then down to the camera -->
+    <path d="M19 26 H52 a5 5 0 0 1 5 5 V40 H49 V34 H19Z" fill="url(#${u}m)" stroke="#8e98ad" stroke-width=".8"/>
+    <rect x="45" y="39" width="16" height="6" rx="2" fill="#c3cad8" stroke="#8e98ad" stroke-width=".8"/>
+    <g transform="rotate(7 70 60)">
+      <!-- sun-shield visor -->
+      <path d="M24 46 Q24 41 30 41 H118 Q122 41 122 45 V49 H24Z" fill="url(#${u}v)" stroke="#8e98ad" stroke-width=".9"/>
+      <!-- cylindrical housing -->
+      <path d="M30 49 H108 V77 H30 Q22 77 22 63 Q22 49 30 49Z" fill="url(#${u}b)" stroke="#8e98ad" stroke-width=".9"/>
+      <rect x="30" y="70" width="70" height="3" rx="1.5" fill="${accent}"/>
+      <circle cx="36" cy="57" r="2" fill="#ef4444"><animate attributeName="opacity" values="1;.15;1" dur="1.4s" repeatCount="indefinite"/></circle>
+      <!-- front bezel & lens -->
+      <rect x="106" y="48" width="10" height="30" rx="2" fill="url(#${u}f)" stroke="#2a3150" stroke-width=".9"/>
+      <ellipse cx="116" cy="63" rx="6.5" ry="14.5" fill="#1b2235" stroke="#3a4462" stroke-width="1"/>
+      <ellipse cx="117" cy="63" rx="5" ry="10" fill="url(#${u}l)"/>
+      <ellipse cx="115.6" cy="58.5" rx="1.6" ry="2.6" fill="#fff" opacity=".85"/>
+      ${[52,74].map(y=>`<circle cx="116" cy="${y}" r="1" fill="#8b1e1e"/>`).join('')}
     </g></svg>`;
 }
 /* กล้องแบบ Dome ติดเพดาน (ใช้สื่อจุดภายในอาคาร) */
@@ -704,7 +711,11 @@ function apply(P){
 const bc=b=>S.bmap[b]||'#98a2b3';
 const phaseNo=k=>S.dates.indexOf(k)+1;
 const sum=(a,k)=>a.reduce((s,r)=>s+(k?r[k]:1),0);
-const bName=b=>b===CONFIG.PARKING?b:'อาคาร '+b, bAlias=b=>CONFIG.BUILDING_NAME[b]||'';
+const isArea=b=>(CONFIG.AREAS||[]).includes(b)||b===CONFIG.PARKING;
+const allBld=()=>S.blds.filter(b=>!isArea(b)), allArea=()=>S.blds.filter(isArea);
+function coverTxt(list,withTotal=true){const bs=list.filter(b=>!isArea(b)).length,as=list.filter(isArea).length;
+  return `${bs}${withTotal?` จาก ${allBld().length}`:''} อาคาร${allArea().length?` + ${as} พื้นที่`:''}`;}
+const bName=b=>isArea(b)?b:'อาคาร '+b, bAlias=b=>CONFIG.BUILDING_NAME[b]||'';
 const floorLbl=f=>f==null?'ไม่ระบุชั้น':'ชั้น '+f;
 
 /* =====================================================================
@@ -727,7 +738,7 @@ function setF(k,v){S.f[k]=S.f[k]===v?'':v;S.page=1;syncSelects();render();}
 function clearF(){S.f={bld:'',date:'',floor:'',zone:'',rec:''};S.q='';$('#q').value='';S.page=1;syncSelects();render();}
 function buildSelects(){
   const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
-  $('#fBld').innerHTML=opt('','อาคาร: ทั้งหมด')+S.blds.map(b=>opt(b,b)).join('');
+  $('#fBld').innerHTML=opt('','อาคาร/พื้นที่: ทั้งหมด')+S.blds.map(b=>opt(b,b)).join('');
   $('#fDate').innerHTML=opt('','วันที่ติดตั้ง: ทั้งหมด')+S.dates.map((k,i)=>opt(k,`ระยะที่ ${i+1} · ${thDate(new Date(k+'T00:00'))}`)).join('');
   const fl=[...new Set(S.recs.map(r=>floorLbl(r.floor)))].sort((a,b)=>(parseInt(a.replace(/\D/g,''))||99)-(parseInt(b.replace(/\D/g,''))||99));
   $('#fFloor').innerHTML=opt('','ชั้น: ทั้งหมด')+fl.map(f=>opt(f,f)).join('');
@@ -762,7 +773,7 @@ function renderKPI(){
   const top=Object.entries(L.reduce((m,r)=>(m[r.b]=(m[r.b]||0)+r.n,m),{})).sort((a,b)=>b[1]-a[1])[0];
   const K=[
     {k:'all',g:'g1',ic:'bi-camera-video-fill',lb:'กล้องวงจรปิดทั้งหมด',v:cams,u:'ตัว',sub:L.length===all.length?`${fmt(L.length)} จุดติดตั้ง`:`จากทั้งหมด ${fmt(allCams)} ตัว (${pct(cams,allCams).toFixed(1)}%)`},
-    {k:'bld',g:'g6',ic:'bi-buildings-fill',lb:'อาคาร / พื้นที่ที่ติดตั้ง',v:bUsed,u:'แห่ง',sub:top?`มากที่สุด: ${top[0]} (${fmt(top[1])} ตัว)`:'-'},
+    {k:'bld',g:'g6',ic:'bi-buildings-fill',lb:'อาคารที่ติดตั้งกล้อง',v:[...new Set(L.map(r=>r.b))].filter(b=>!isArea(b)).length,u:`จาก ${allBld().length} อาคาร`,sub:`+ ลานจอด ${[...new Set(L.map(r=>r.b))].filter(isArea).length} พื้นที่`},
     {k:'dvr',g:'g3',ic:'bi-hdd-fill',lb:'เครื่องบันทึก DVR',v:dvr,u:'เครื่อง',sub:'Digital Video Recorder'},
     {k:'nvr',g:'g2',ic:'bi-hdd-network-fill',lb:'เครื่องบันทึก NVR',v:nvr,u:'เครื่อง',sub:'Network Video Recorder'},
     {k:'out',g:'g5',ic:'bi-tree-fill',lb:'ภายนอกอาคาร / ลานจอด',v:out,u:'จุด',sub:`ภายในอาคาร ${fmt(L.length-out)} จุด`},
@@ -831,13 +842,14 @@ function renderBuildings(){
     const ph=[...new Set(R.map(r=>r.dkey).filter(Boolean))].sort();
     const short=b===CONFIG.PARKING?'<i class="bi bi-p-circle-fill" style="font-size:20px"></i>':esc(b.replace(/^EN/,'EN'));
     return `<div class="bt ${n?'':'none'} ${S.f.bld===b?'sel':''}" style="--c:${bc(b)}" data-b="${esc(b)}">
-      <div class="hd"><div class="av">${short}</div><div class="nm">${b===CONFIG.PARKING?'ลานจอดรถ':'อาคาร '+esc(b)}${bAlias(b)?`<small style="color:var(--c);font-weight:500">${esc(bAlias(b))}</small>`:''}<small>${n?`${pct(n,all).toFixed(1)}% ของทั้งหมด`:esc(CONFIG.BUILDING_NOTE[b]||'ยังไม่มีจุดติดตั้ง')}</small></div>
+      <div class="hd"><div class="av">${short}</div><div class="nm">${isArea(b)?esc(b.replace('ลานจอดรถจักรยานยนต์','ลานจอดรถ'))+'<small style="color:var(--c);font-weight:500">พื้นที่ (ไม่ใช่อาคาร)</small>':'อาคาร '+esc(b)}${bAlias(b)?`<small style="color:var(--c);font-weight:500">${esc(bAlias(b))}</small>`:''}<small>${n?`${pct(n,all).toFixed(1)}% ของทั้งหมด`:esc(CONFIG.BUILDING_NOTE[b]||'ยังไม่มีจุดติดตั้ง')}</small></div>
       <div class="big">${fmt(n)}<small>ตัว</small></div></div>
       <div class="bar"><span data-w="${n/max*100}"></span></div>
       <div class="tags">${dv?`<span class="tag dvr">${icoRec('dvr',14)}DVR ${dv}</span>`:''}${nv?`<span class="tag nvr">${icoRec('nvr',14)}NVR ${nv}</span>`:''}
         ${fl.length?`<span class="tag"><i class="bi bi-layers"></i>ชั้น ${fl.length>1?fl[0]+'–'+fl[fl.length-1]:fl[0]}</span>`:''}
         ${ph.length?`<span class="tag"><i class="bi bi-calendar-event"></i>${ph.map(k=>thDate(new Date(k+'T00:00'),{day:'numeric',month:'short',year:'2-digit'})).join(', ')}</span>`:''}</div></div>`;
   }).join('');
+  $('#bCount').textContent=`${allBld().length} อาคาร + ${allArea().length} พื้นที่`;
   requestAnimationFrame(()=>$$('.bt .bar span').forEach(s=>s.style.width=s.dataset.w+'%'));
   $$('.bt').forEach(el=>el.onclick=()=>bldPopup(el.dataset.b));
 }
@@ -990,11 +1002,11 @@ function renderMap(){
     return `<div class="node ${none?'none':''} ${S.f.bld===b?'sel':''}" data-b="${esc(b)}" style="--c:${bc(b)};--d:${(i*.37)%3}s;left:${pos[0]}%;top:${pos[1]}%;animation-delay:${i*0.06}s"
       title="${esc(b)}: ${n} ตัว${dv?' · DVR '+dv:''}${nv?' · NVR '+nv:''}">
       <div class="circ" style="width:${size}px;height:${size}px">${bSvg(b,bc(b),kind)}${n?`<span class="badge">${icoCam('#fff',12)}${pct(n,all).toFixed(1)}%</span>`:`<span class="badge"><i class="bi bi-stars"></i>ใหม่</span>`}</div>
-      <div class="lbl"><small>CCTV ${esc(b)}${bAlias(b)?' · '+esc(bAlias(b)):''}</small><b>${fmt(n)}<span>ตัว</span></b>${none?`<small style="font-size:11.5px">${esc(note||'รอข้อมูลจุดติดตั้ง')}</small>`:''}</div></div>`;
+      <div class="lbl"><small>CCTV ${esc(b)}${bAlias(b)?' · '+esc(bAlias(b)):''}${isArea(b)?' · พื้นที่':''}</small><b>${fmt(n)}<span>ตัว</span></b>${none?`<small style="font-size:11.5px">${esc(note||'รอข้อมูลจุดติดตั้ง')}</small>`:''}</div></div>`;
   }).join('');
   const rank=[...per].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
   M.innerHTML=`<div class="mapinfo"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span class="mapcam">${camSvg('#ffd21f')}</span><div><b style="font-size:13px;letter-spacing:.5px">CCTV SYSTEM</b><div style="font-size:11px;color:var(--muted)">Faculty of Engineering · MSU</div></div></div><h4>รวมกล้องวงจรปิด CCTV ทั้งคณะ</h4><div class="tot">${fmt(all)}<small> ตัว</small></div>
-      <div style="font-size:12.5px;color:var(--muted)">${rank.length} อาคาร/พื้นที่ · DVR ${sum(S.recs,'dvr')} · NVR ${sum(S.recs,'nvr')} · ${S.dates.length} ระยะการติดตั้ง</div>
+      <div style="font-size:12.5px;color:var(--muted)">${coverTxt(rank.map(x=>x[0]),false)} · DVR ${sum(S.recs,'dvr')} · NVR ${sum(S.recs,'nvr')} · ${S.dates.length} ระยะการติดตั้ง</div>
       <div class="rk">${rank.map(([b,n])=>`<div data-b="${esc(b)}"><em>${esc(b===CONFIG.PARKING?'ลานจอด':b)}</em><i><span style="width:${n/max*100}%;background:${bc(b)}"></span></i><b>${fmt(n)}</b></div>`).join('')}</div></div>
 ${nodes}`;
   if(!M.dataset.done){M.dataset.done=1;M.classList.add('intro');setTimeout(()=>M.classList.remove('intro'),2000);}
@@ -1011,7 +1023,7 @@ function renderTicker(){
   const lastK=S.dates[S.dates.length-1],lastB=[...new Set(R.filter(r=>r.dkey===lastK).map(r=>r.b))];
   const lib=R.filter(r=>/ห้องสมุด/.test(r.loc)).length, empty=per.filter(p=>!p[1]).map(p=>p[0]);
   const items=[
-    `📹 คณะวิศวกรรมศาสตร์มีกล้องวงจรปิดรวม <b>${fmt(all)}</b> ตัว ครอบคลุม <b>${per.filter(p=>p[1]).length}</b> อาคาร/พื้นที่`,
+    `📹 คณะวิศวกรรมศาสตร์มีกล้องวงจรปิดรวม <b>${fmt(all)}</b> ตัว ครอบคลุม <b>${coverTxt(per.filter(p=>p[1]).map(p=>p[0]))}</b>`,
     `🏢 อาคาร <b>${per[0][0]}</b> มีกล้องมากที่สุด <b>${fmt(per[0][1])}</b> ตัว (${pct(per[0][1],all).toFixed(1)}%)`,
     lastK?`🆕 ติดตั้งล่าสุดเมื่อ <b>${thDate(new Date(lastK+'T00:00'),{day:'numeric',month:'long',year:'numeric'})}</b> ที่ ${lastB.join(', ')} จำนวน <b>${fmt(sum(R.filter(r=>r.dkey===lastK),'n'))}</b> ตัว`:'',
     `💾 เครื่องบันทึกข้อมูล DVR <b>${sum(R,'dvr')}</b> เครื่อง และ NVR <b>${sum(R,'nvr')}</b> เครื่อง`,
@@ -1101,7 +1113,7 @@ function recPopup(id){
     sub:`${r.b===CONFIG.PARKING?r.b:'อาคาร '+esc(r.b)} · ${floorLbl(r.floor)} · จุดติดตั้งที่ ${r.id+1} (แถวที่ ${r.row} ในชีต)`,
     body:`<div class="mgrid">
       <div class="fld wide" style="display:flex;gap:14px;align-items:center"><span class="ico" style="width:96px;height:72px">${camFor(r,bc(r.b))}</span><div><div class="k"><i class="bi bi-geo-alt-fill"></i>ตำแหน่งจุดที่ติดตั้ง</div><div class="v">${esc(r.loc)}</div></div></div>
-      <div class="fld"><div class="k"><i class="bi bi-building"></i>อาคาร / พื้นที่</div><div class="v">${bchip(r.b)} <small>มีกล้องทั้งอาคาร ${fmt(bTot)} ตัว</small></div></div>
+      <div class="fld"><div class="k"><i class="bi bi-building"></i>อาคาร / พื้นที่</div><div class="v">${bchip(r.b)} <small>มีกล้องทั้ง${isArea(r.b)?'พื้นที่':'อาคาร'} ${fmt(bTot)} ตัว</small></div></div>
       <div class="fld"><div class="k"><i class="bi bi-calendar-event"></i>วันที่ติดตั้ง</div><div class="v">${thDate(r.date,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}<br><small>${r.dkey?'ระยะที่ '+phaseNo(r.dkey)+' จาก '+S.dates.length+' ระยะ':''}</small></div></div>
       <div class="fld"><div class="k"><i class="bi bi-layers"></i>ชั้น</div><div class="v">${floorLbl(r.floor)}<br><small>${r.fsrc||'ไม่ระบุในข้อมูล'}</small></div></div>
       <div class="fld"><div class="k"><i class="bi bi-pin-map"></i>ลักษณะพื้นที่</div><div class="v">${zoneH(r.zone)}</div></div>
@@ -1133,7 +1145,7 @@ function bldPopup(b){
   const ph=[...new Set(R.map(r=>r.dkey).filter(Boolean))].sort();
   const idx=S.blds.indexOf(b);
   modal({icon:b===CONFIG.PARKING?'<i class="bi bi-p-circle-fill"></i>':esc(b),color:gradOf(bc(b)),title:bName(b)+(bAlias(b)?' · '+bAlias(b):''),
-    sub:n?`กล้องวงจรปิด ${fmt(n)} ตัว · ${pct(n,all).toFixed(1)}% ของทั้งคณะ · อันดับที่ ${rank} จาก ${S.blds.length}`:esc(CONFIG.BUILDING_NOTE[b]||'ยังไม่มีข้อมูลจุดติดตั้งในอาคารนี้'),
+    sub:n?`กล้องวงจรปิด ${fmt(n)} ตัว · ${pct(n,all).toFixed(1)}% ของทั้งคณะ · อันดับที่ ${rank} จาก ${S.blds.length} แห่ง (${allBld().length} อาคาร + ${allArea().length} พื้นที่)${isArea(b)?' · ประเภท: พื้นที่ (ไม่ใช่อาคาร)':''}`:esc(CONFIG.BUILDING_NOTE[b]||'ยังไม่มีข้อมูลจุดติดตั้งในอาคารนี้'),
     body:n?`<div class="mgrid">
         <div class="fld big"><div class="k">${icoCam(bc(b),16)}จำนวนกล้อง</div><div class="v" style="color:${bc(b)}">${fmt(n)}</div></div>
         <div class="fld big"><div class="k">${icoRec('dvr',16)}DVR</div><div class="v" style="color:#e07000">${sum(R,'dvr')}</div></div>
@@ -1148,7 +1160,7 @@ function bldPopup(b){
         <div><div class="sec"><i class="bi bi-list-check"></i>รายการจุดติดตั้งทั้งหมด (${R.length} จุด)</div>
           ${gk.map(g=>`<div class="fgroup"><h4><i class="bi bi-layers-fill" style="color:${bc(b)}"></i>${g}<span>${groups[g].length} จุด</span></h4><div class="mlist">${groups[g].map(r=>itemRow(r,false)).join('')}</div></div>`).join('')}</div>
       </div>`:`<div style="height:300px;display:grid;place-items:center">${bSvg(b,bc(b),(CONFIG.BUILDING_3D[b]||{}).type)}</div><div class="empty" style="padding-top:6px"><i class="bi bi-cloud-arrow-up"></i>${CONFIG.BUILDING_NOTE[b]?esc(CONFIG.BUILDING_NOTE[b])+' — ':''}ยังไม่มีข้อมูลจุดติดตั้งกล้องวงจรปิดใน${esc(bName(b))}<br><small>เมื่อกรอกข้อมูลใน Google Sheets (คอลัมน์อาคาร = ${esc(b)}) ระบบจะแสดงผลอัตโนมัติ</small></div>`,
-    foot:`<span class="muted">พื้นที่ ${idx+1} จาก ${S.blds.length}</span>
+    foot:`<span class="muted">${isArea(b)?'พื้นที่':'อาคาร'} · ลำดับ ${idx+1} จาก ${S.blds.length} แห่ง</span>
       <button class="btn" onclick="navBld(-1)"><i class="bi bi-chevron-left"></i>ก่อนหน้า</button><button class="btn" onclick="navBld(1)">ถัดไป<i class="bi bi-chevron-right"></i></button>
       ${n?`<button class="btn b1" onclick="S.f.bld='${esc(b)}';S.page=1;syncSelects();render();closeModal();$('#dataSec').scrollIntoView({behavior:'smooth'})"><i class="bi bi-funnel-fill"></i>กรองตารางเฉพาะอาคารนี้</button>`:''}`});
   bindItems();
@@ -1237,7 +1249,7 @@ function toast(h,p,ic='bi-info-circle-fill'){
 function welcome(){
   const h=new Date().getHours(),g=h<12?'สวัสดีตอนเช้า':h<17?'สวัสดีตอนบ่าย':'สวัสดีตอนเย็น';
   const R=S.recs,all=sum(R,'n'),top=S.blds.map(b=>[b,sum(R.filter(r=>r.b===b),'n')]).sort((a,b)=>b[1]-a[1])[0],lastK=S.dates[S.dates.length-1];
-  toast(`${g} ยินดีต้อนรับ 👋`,`ขณะนี้คณะวิศวกรรมศาสตร์มีกล้องวงจรปิด <b style="color:var(--blue)">${fmt(all)}</b> ตัว ใน <b>${S.blds.filter(b=>R.some(r=>r.b===b)).length}</b> อาคาร/พื้นที่ — มากที่สุดที่ <b>${top[0]}</b> (${fmt(top[1])} ตัว)${lastK?`<br>ติดตั้งล่าสุด ${thDate(new Date(lastK+'T00:00'),{day:'numeric',month:'long',year:'numeric'})}`:''}<br><span style="font-size:12px">💡 คลิกที่การ์ด กราฟ อาคาร หรือแถวในตาราง เพื่อดูรายละเอียดเพิ่มเติม</span>`,'bi-stars');
+  toast(`${g} ยินดีต้อนรับ 👋`,`ขณะนี้คณะวิศวกรรมศาสตร์มีกล้องวงจรปิด <b style="color:var(--blue)">${fmt(all)}</b> ตัว ใน <b>${coverTxt(S.blds.filter(b=>R.some(r=>r.b===b)))}</b> — มากที่สุดที่ <b>${top[0]}</b> (${fmt(top[1])} ตัว)${lastK?`<br>ติดตั้งล่าสุด ${thDate(new Date(lastK+'T00:00'),{day:'numeric',month:'long',year:'numeric'})}`:''}<br><span style="font-size:12px">💡 คลิกที่การ์ด กราฟ อาคาร หรือแถวในตาราง เพื่อดูรายละเอียดเพิ่มเติม</span>`,'bi-stars');
 }
 
 /* =====================================================================
@@ -1256,7 +1268,7 @@ function analyze(){
     const missing=Array.from({length:f},(_,i)=>i+1).filter(x=>!covered.includes(x));
     const unknown=rs.filter(r=>fOf(r)==null).length;
     const outdoor=rs.filter(r=>r.zone==='ภายนอกอาคาร'||r.zone==='ลานจอดรถ').length;
-    return {b,n,f,dvr,nvr,rec:dvr+nvr,density:n/f,covered,missing,unknown,outdoor,park:b===CONFIG.PARKING,share:total?n/total:0};
+    return {b,n,f,dvr,nvr,rec:dvr+nvr,density:n/f,covered,missing,unknown,outdoor,park:isArea(b),share:total?n/total:0};
   });
   const act=B.filter(x=>x.n>0), dens=act.filter(x=>!x.park).map(x=>x.density);
   const medD=median(dens), avgD=act.filter(x=>!x.park).reduce((a,x)=>a+x.n,0)/Math.max(1,act.filter(x=>!x.park).reduce((a,x)=>a+x.f,0));
@@ -1288,7 +1300,7 @@ function analyze(){
   const zone={};R.forEach(r=>zone[r.zone]=(zone[r.zone]||0)+r.n);
   return {R,total,B,act,medD,avgD,ph,avgGap,last,since,recTot,cap,util,newB,estLo,estHi,needRec,dup,unkFloor,fixed,mism,clean,zone,
     dvr:sum(R,'dvr'),nvr:sum(R,'nvr'),today,
-    gB:act.length/Math.max(1,B.length), gF:B.reduce((a,x)=>a+x.covered.length,0)/Math.max(1,B.reduce((a,x)=>a+x.f,0)),
+    gB:act.filter(x=>!x.park).length/Math.max(1,B.filter(x=>!x.park).length), gF:B.filter(x=>!x.park).reduce((a,x)=>a+x.covered.length,0)/Math.max(1,B.filter(x=>!x.park).reduce((a,x)=>a+x.f,0)),
     gR:act.length?act.filter(x=>x.rec).length/act.length:0, gQ:R.length?clean/R.length:0};
 }
 function buildInsights(A){
@@ -1303,7 +1315,7 @@ function buildInsights(A){
       ac:A.needRec?`หากติดตั้งอาคารใหม่ตามประมาณการ (+${fmt(A.estHi)} ตัว) ควรเตรียมเครื่องบันทึกเพิ่มอย่างน้อย ${A.needRec} เครื่อง และตรวจสอบจำนวนช่องจริงของแต่ละเครื่อง`:'ความจุยังรองรับได้ ควรตรวจสอบจำนวนช่องจริงของเครื่องบันทึกแต่ละเครื่องเพื่อยืนยัน',
       go:()=>kpiPopup('nvr')});}
   const noRec=A.act.filter(x=>!x.rec);
-  if(noRec.length)I.push({lvl:'mid',ic:'bi-diagram-2-fill',t:`${noRec.length} อาคาร/พื้นที่ไม่มีข้อมูลเครื่องบันทึกภายในอาคาร`,
+  if(noRec.length)I.push({lvl:'mid',ic:'bi-diagram-2-fill',t:`${coverTxt(noRec.map(x=>x.b),false).replace(/ \+ 0 พื้นที่/,'')} ไม่มีข้อมูลเครื่องบันทึกภายในอาคาร`,
     ev:noRec.map(x=>`${L(x.b)} มีกล้อง ${x.n} ตัว แต่ DVR = 0 และ NVR = 0`).join(' · '),
     ac:'ตรวจสอบและบันทึกว่ากล้องเหล่านี้เชื่อมต่อกับเครื่องบันทึกของอาคารใด เพื่อใช้วางแผนสำรองข้อมูลและแก้ไขเมื่อเกิดเหตุขัดข้อง',go:()=>{S.f.bld=noRec[0].b;S.page=1;syncSelects();render();$('#dataSec').scrollIntoView({behavior:'smooth'});}});
   const gapF=A.act.filter(x=>x.missing.length&&!x.park);
@@ -1343,12 +1355,12 @@ function renderExec(){
     return `<div class="gauge"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="#eef1f7" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" font-family="Prompt" font-weight="700" font-size="17" fill="#18203d">${p}%</text></svg>
       <div><b><i class="bi ${ic}"></i> ${lb}</b><span class="gt" style="background:${c}1f;color:${c}">${t}</span><small>${sub}</small></div></div>`;};
   $('#gauges').innerHTML=
-     g(A.gB,'ความครอบคลุมอาคาร',`มีกล้อง ${A.act.length} จาก ${A.B.length} อาคาร/พื้นที่`,'bi-buildings')
-    +g(A.gF,'ความครอบคลุมรายชั้น',`${A.B.reduce((a,x)=>a+x.covered.length,0)} จาก ${A.B.reduce((a,x)=>a+x.f,0)} ชั้น มีกล้องอย่างน้อย 1 จุด`,'bi-layers')
-    +g(A.gR,'ความพร้อมเครื่องบันทึก',`${A.act.filter(x=>x.rec).length} จาก ${A.act.length} อาคาร มี DVR/NVR ในอาคาร`,'bi-hdd-network')
+     g(A.gB,'ความครอบคลุมอาคาร',`มีกล้อง ${A.act.filter(x=>!x.park).length} จาก ${A.B.filter(x=>!x.park).length} อาคาร${A.B.some(x=>x.park)?` (ไม่รวมพื้นที่ลานจอด ${A.B.filter(x=>x.park).length} แห่ง ซึ่งมีกล้องแล้ว)`:''}`,'bi-buildings')
+    +g(A.gF,'ความครอบคลุมรายชั้น',`${A.B.filter(x=>!x.park).reduce((a,x)=>a+x.covered.length,0)} จาก ${A.B.filter(x=>!x.park).reduce((a,x)=>a+x.f,0)} ชั้นของ ${A.B.filter(x=>!x.park).length} อาคาร มีกล้องอย่างน้อย 1 จุด`,'bi-layers')
+    +g(A.gR,'ความพร้อมเครื่องบันทึก',`${A.act.filter(x=>x.rec).length} จาก ${coverTxt(A.act.map(x=>x.b),false)} ที่มีกล้อง มี DVR/NVR ในพื้นที่ของตน`,'bi-hdd-network')
     +g(A.gQ,'คุณภาพข้อมูล',`${fmt(A.clean)} จาก ${fmt(A.R.length)} แถวสมบูรณ์`,'bi-clipboard2-check');
   const hi=I.filter(x=>x.lvl==='high'),top=[...A.act].sort((a,b)=>b.n-a.n)[0];
-  $('#execSum').innerHTML=`<i class="bi bi-quote"></i> ณ ${thDate(A.today,{day:'numeric',month:'long',year:'numeric'})} คณะวิศวกรรมศาสตร์มีกล้องวงจรปิด <b>${fmt(A.total)} ตัว</b> ใน <b>${A.act.length} จาก ${A.B.length}</b> อาคาร/พื้นที่
+  $('#execSum').innerHTML=`<i class="bi bi-quote"></i> ณ ${thDate(A.today,{day:'numeric',month:'long',year:'numeric'})} คณะวิศวกรรมศาสตร์มีกล้องวงจรปิด <b>${fmt(A.total)} ตัว</b> ใน <b>${coverTxt(A.act.map(x=>x.b),false)}</b> (จากทั้งหมด ${allBld().length} อาคาร + ${allArea().length} พื้นที่)
     ติดตั้งแล้ว ${A.ph.length} ระยะ${A.last?` (ล่าสุด ${thDate(A.last.d)} · ผ่านมา ${fmt(A.since)} วัน)`:''} กล้องกระจุกตัวที่ <b>${esc(top.b)}</b> ${(top.share*100).toFixed(1)}%
     ความครอบคลุมรายชั้นอยู่ที่ <b>${(A.gF*100).toFixed(0)}%</b> และใช้ช่องเครื่องบันทึกไปแล้วประมาณ <b>${(A.util*100).toFixed(0)}%</b>
     ${hi.length?`<br><span style="color:#d12c20">ประเด็นเร่งด่วน:</span> ${hi.map(x=>esc(x.t)).join(' · ')}`:''}
@@ -1378,8 +1390,8 @@ function renderExec(){
   const lvl=s=>s>=60?['เร่งด่วน','#f04438']:s>=30?['ควรดำเนินการ','#e07000']:['ติดตามผล','#0b8f52'];
   const actTxt=x=>!x.n?`ติดตั้งระบบใหม่ ~${fmt(Math.round(A.medD*x.f))}–${fmt(Math.round(A.avgD*x.f))} ตัว`:(x.parts.length?x.parts.join(' · '):'ครอบคลุมดี — ตรวจสอบตามรอบ');
   $('#prio').innerHTML=`<div class="tw" style="max-height:none"><table><thead><tr><th>ลำดับ</th><th>อาคาร/พื้นที่</th><th class="c">ชั้น</th><th class="c">กล้อง</th><th class="c">ตัว/ชั้น</th><th>ชั้นที่มีกล้อง</th><th class="c">DVR/NVR</th><th class="c">ภายนอก</th><th style="min-width:170px">คะแนนความสำคัญ</th><th>ประเด็น / ข้อเสนอแนะ</th></tr></thead><tbody>${
-    P.map((x,i)=>{const [t,c]=lvl(x.score);return `<tr data-b="${esc(x.b)}"><td class="c n">${i+1}</td><td>${bchip(x.b)}${bAlias(x.b)?`<br><small style="color:var(--muted)">${esc(bAlias(x.b))}</small>`:''}</td><td class="c">${x.f}</td><td class="c"><b>${fmt(x.n)}</b></td><td class="c">${x.density.toFixed(1)}</td>
-      <td>${Array.from({length:x.f},(_,k)=>`<span class="fdot ${x.covered.includes(k+1)?'on':''}" title="ชั้น ${k+1}">${k+1}</span>`).join('')}</td>
+    P.map((x,i)=>{const [t,c]=lvl(x.score);return `<tr data-b="${esc(x.b)}"><td class="c n">${i+1}</td><td>${bchip(x.b)}${bAlias(x.b)?`<br><small style="color:var(--muted)">${esc(bAlias(x.b))}</small>`:''}${x.park?'<br><small style="color:var(--muted)">พื้นที่ (ไม่ใช่อาคาร)</small>':''}</td><td class="c">${x.park?'–':x.f}</td><td class="c"><b>${fmt(x.n)}</b></td><td class="c">${x.park?'–':x.density.toFixed(1)}</td>
+      <td>${x.park?'<small style="color:var(--muted)">ไม่มีชั้น</small>':''}${x.park?'':Array.from({length:x.f},(_,k)=>`<span class="fdot ${x.covered.includes(k+1)?'on':''}" title="ชั้น ${k+1}">${k+1}</span>`).join('')}</td>
       <td class="c">${x.rec?`${x.dvr}/${x.nvr}`:'<span style="color:#d12c20">–</span>'}</td><td class="c">${x.outdoor||(x.park?'–':'<span style="color:#d12c20">0</span>')}</td>
       <td><div class="sbar"><span style="width:${x.score}%;background:${c}"></span></div><small style="color:${c};font-weight:600">${x.score} · ${t}</small></td><td style="font-size:13px">${esc(actTxt(x))}</td></tr>`}).join('')}</tbody></table></div>`;
   $$('#prio tbody tr').forEach(tr=>tr.onclick=()=>bldPopup(tr.dataset.b));
